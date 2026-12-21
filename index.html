@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="vi" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MỞ RỘNG TỪ — Từ Loại, Prefix & Suffix (Offline TTS)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #ccfbf1;
+      --secondary: #2563eb;
+      --secondary-light: #dbeafe;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { font-size: 1.5rem; opacity: 0.9; }
+
+    .score-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .container { max-width: 1040px; margin: 0 auto; padding: 16px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 640px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    select, input[type="text"], input[type="search"] {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1.5rem;
+      background: #fff;
+      color: var(--text);
+      flex: 1;
+      min-width: 150px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      transition: transform 0.08s, background 0.15s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-blue { background: var(--secondary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 1.5rem; border-radius: 8px; }
+
+    /* Word Family Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+    }
+
+    .family-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .family-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .root-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1.5rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pos-rows {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+
+    .pos-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.5rem;
+    }
+
+    .pos-tag {
+      display: inline-block;
+      font-size: 1.5rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      background: var(--secondary-light);
+      color: var(--secondary);
+    }
+
+    /* Affix Cards */
+    .affix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .affix-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .affix-code {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      font-family: monospace;
+    }
+
+    /* Exercise Modes */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      text-align: left;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .mode-btn.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 560px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .option-btn {
+      padding: 13px;
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      color: var(--text);
+      text-align: left;
+      border-radius: 12px;
+    }
+
+    .option-btn.correct { background: var(--success-bg); border-color: var(--success); color: #166534; }
+    .option-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: #991b1b; }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--success-bg); color: #166534; border: 1px solid #86efac; }
+    .feedback.err { background: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+
+    .scramble-bank, .scramble-answer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px dashed #cbd5e1;
+      background: #f8fafc;
+      margin: 10px 0;
+    }
+
+    .word-chip {
+      background: #fff;
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cw-grid {
+      display: inline-grid;
+      gap: 3px;
+      background: #1e293b;
+      padding: 4px;
+      border-radius: 8px;
+      margin: 12px 0;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .cw-cell {
+      width: 36px;
+      height: 36px;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      border: none;
+      background: #fff;
+      color: var(--text);
+      border-radius: 4px;
+    }
+
+    .cw-cell.correct { background: var(--success-bg); color: #166534; }
+    .cw-cell.wrong { background: var(--danger-bg); color: #991b1b; }
+
+    #fw-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fw-canvas"></canvas>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>🌱 MỞ RỘNG TỪ — Từ Loại, Prefix & Suffix</h1>
+        <p>Chuyển đổi V / N / Adj / Adv • Tiền tố & Hậu tố • Có đọc tiếng Anh Offline (TTS)</p>
+      </div>
+      <div class="score-pill">
+        <span>⭐ <span id="score-val">0</span> điểm</span>
+        <span>🔥 <span id="streak-val">0</span></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="families" onclick="switchTab('families')">🧬 Họ Từ (V/N/Adj/Adv)</button>
+      <button class="tab-btn" data-tab="affixes" onclick="switchTab('affixes')">🧩 Prefix & Suffix</button>
+      <button class="tab-btn" data-tab="exercises" onclick="switchTab('exercises')">🎯 14 Dạng Bài Tập</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ Âm Thanh</button>
+    </div>
+
+    <!-- TAB 1: WORD FAMILIES -->
+    <section id="tab-families" class="tab-panel active">
+      <div class="card">
+        <div class="controls-row">
+          <input type="search" id="family-search" placeholder="Tìm gốc từ, động từ, danh từ, tính từ, trạng từ..." oninput="renderFamilies()" />
+          <select id="family-level" onchange="renderFamilies()">
+            <option value="all">Tất cả cấp độ</option>
+            <option value="Basic">Cơ bản (Basic)</option>
+            <option value="TOEIC">Công sở (TOEIC)</option>
+            <option value="IELTS">Học thuật (IELTS)</option>
+          </select>
+        </div>
+        <div id="family-count" style="font-size:1.5rem;color:var(--muted);margin-bottom:10px;"></div>
+        <div id="family-list" class="matrix-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PREFIX & SUFFIX -->
+    <section id="tab-affixes" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">1. Tiền tố phổ biến (Prefixes)</h3>
+        <div id="prefix-list" class="affix-grid" style="margin-bottom:18px;"></div>
+        <h3 style="margin-bottom:10px;">2. Hậu tố chuyển từ loại (Suffixes)</h3>
+        <div id="suffix-list" class="affix-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXERCISES -->
+    <section id="tab-exercises" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-bottom:10px;font-size:1.5rem;">Chọn dạng bài tập (14 chế độ — tích hợp Từ loại, Prefix & Suffix):</h3>
+        <div class="mode-grid" id="mode-grid"></div>
+      </div>
+
+      <div class="card" id="exercise-workspace">
+        <p style="color:var(--muted);">Hãy chọn một dạng bài tập ở trên để bắt đầu.</p>
+      </div>
+    </section>
+
+    <!-- TAB 4: SETTINGS -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Cài đặt âm thanh & giọng đọc tiếng Anh</h3>
+        <div class="controls-row" style="flex-direction:column;">
+          <label>
+            <strong>Tốc độ đọc (TTS):</strong> <span id="rate-label">0.95x</span>
+            <input type="range" id="tts-rate" min="0.5" max="1.4" step="0.05" value="0.95" style="width:100%;margin-top:6px;" oninput="updateRate(this.value)" />
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;">
+            <input type="checkbox" id="sfx-toggle" checked /> Bật hiệu ứng âm thanh (Chime / Buzz / Nhạc chiến thắng)
+          </label>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="speakEnglish('Develop, development, developer, developed, thoughtfully.')">🔊 Nghe thử họ từ</button>
+          <button class="btn-warning" onclick="launchFireworks(3000); playWinMelody();">🎆 Test Pháo Hoa & Nhạc</button>
+          <button class="btn-danger" onclick="resetScore()">🗑️ Đặt lại điểm</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DỮ LIỆU HỌ TỪ (WORD FAMILIES: V / N / Adj / Adv)
+    // =========================================================
+    const WORD_FAMILIES = [
+      {
+        root: "develop",
+        level: "Basic",
+        viRoot: "phát triển",
+        forms: {
+          V: { word: "develop", vi: "phát triển", ex: "We need to develop new skills." },
+          N: { word: "development", vi: "sự phát triển", ex: "Economic development takes time." },
+          Adj: { word: "developed", vi: "phát triển / tiên tiến", ex: "Japan is a developed country." },
+          Adv: { word: "developingly", vi: "theo hướng phát triển", ex: "The plan is developingly structured." }
+        }
+      },
+      {
+        root: "decide",
+        level: "Basic",
+        viRoot: "quyết định",
+        forms: {
+          V: { word: "decide", vi: "quyết định", ex: "Please decide before noon." },
+          N: { word: "decision", vi: "sự quyết định", ex: "That was a wise decision." },
+          Adj: { word: "decisive", vi: "quả quyết / mang tính quyết định", ex: "She made a decisive move." },
+          Adv: { word: "decisively", vi: "một cách dứt khoát", ex: "He acted decisively." }
+        }
+      },
+      {
+        root: "create",
+        level: "Basic",
+        viRoot: "sáng tạo",
+        forms: {
+          V: { word: "create", vi: "tạo ra / sáng tạo", ex: "Artists create beauty." },
+          N: { word: "creation", vi: "sự sáng tạo / tác phẩm", ex: "This app is my creation." },
+          Adj: { word: "creative", vi: "sáng tạo", ex: "She has a creative mind." },
+          Adv: { word: "creatively", vi: "một cách sáng tạo", ex: "Solve the problem creatively." }
+        }
+      },
+      {
+        root: "act",
+        level: "Basic",
+        viRoot: "hành động",
+        forms: {
+          V: { word: "act", vi: "hành động / diễn xuất", ex: "Act quickly in emergencies." },
+          N: { word: "action", vi: "hành động", ex: "Actions speak louder than words." },
+          Adj: { word: "active", vi: "năng động / tích cực", ex: "He is an active member." },
+          Adv: { word: "actively", vi: "một cách tích cực", ex: "Students participate actively." }
+        }
+      },
+      {
+        root: "succeed",
+        level: "TOEIC",
+        viRoot: "thành công",
+        forms: {
+          V: { word: "succeed", vi: "thành công / kế nhiệm", ex: "Hard work helps you succeed." },
+          N: { word: "success", vi: "sự thành công", ex: "Success requires patience." },
+          Adj: { word: "successful", vi: "thành công", ex: "It was a successful campaign." },
+          Adv: { word: "successfully", vi: "thành công (trạng từ)", ex: "They launched the product successfully." }
+        }
+      },
+      {
+        root: "manage",
+        level: "TOEIC",
+        viRoot: "quản lý",
+        forms: {
+          V: { word: "manage", vi: "quản lý", ex: "Can you manage this team?" },
+          N: { word: "management", vi: "sự quản lý / ban quản lý", ex: "Good management saves costs." },
+          Adj: { word: "manageable", vi: "có thể quản lý được", ex: "Keep the workload manageable." },
+          Adv: { word: "manageably", vi: "ở mức có thể quản lý", ex: "Tasks are manageably divided." }
+        }
+      },
+      {
+        root: "compete",
+        level: "TOEIC",
+        viRoot: "cạnh tranh",
+        forms: {
+          V: { word: "compete", vi: "cạnh tranh", ex: "Small firms compete globally." },
+          N: { word: "competition", vi: "cuộc thi / sự cạnh tranh", ex: "Competition is fierce." },
+          Adj: { word: "competitive", vi: "có tính cạnh tranh", ex: "We offer competitive prices." },
+          Adv: { word: "competitively", vi: "một cách cạnh tranh", ex: "Prices are competitively set." }
+        }
+      },
+      {
+        root: "analyze",
+        level: "IELTS",
+        viRoot: "phân tích",
+        forms: {
+          V: { word: "analyze", vi: "phân tích", ex: "Scientists analyze the data." },
+          N: { word: "analysis", vi: "sự phân tích", ex: "The analysis is thorough." },
+          Adj: { word: "analytical", vi: "có tính phân tích", ex: "She has analytical skills." },
+          Adv: { word: "analytically", vi: "một cách phân tích", ex: "Review the report analytically." }
+        }
+      },
+      {
+        root: "sustain",
+        level: "IELTS",
+        viRoot: "duy trì / bền vững",
+        forms: {
+          V: { word: "sustain", vi: "duy trì", ex: "Forests sustain wildlife." },
+          N: { word: "sustainability", vi: "tính bền vững", ex: "Sustainability matters now." },
+          Adj: { word: "sustainable", vi: "bền vững", ex: "Solar energy is sustainable." },
+          Adv: { word: "sustainably", vi: "một cách bền vững", ex: "Grow cities sustainably." }
+        }
+      },
+      {
+        root: "innovate",
+        level: "IELTS",
+        viRoot: "đổi mới",
+        forms: {
+          V: { word: "innovate", vi: "đổi mới / cải tiến", ex: "Tech companies must innovate." },
+          N: { word: "innovation", vi: "sự đổi mới", ex: "Innovation drives progress." },
+          Adj: { word: "innovative", vi: "mang tính đổi mới", ex: "An innovative solution." },
+          Adv: { word: "innovatively", vi: "một cách sáng tạo đổi mới", ex: "They teach innovatively." }
+        }
+      },
+      { root: "accept", level: "Basic", viRoot: "chấp nhận", forms: { V: { word: "accept", vi: "chấp nhận", ex: "Please accept this gift." }, N: { word: "acceptance", vi: "sự chấp nhận", ex: "Acceptance takes time." }, Adj: { word: "acceptable", vi: "chấp nhận được", ex: "An acceptable answer." }, Adv: { word: "acceptably", vi: "ở mức chấp nhận được", ex: "The work is acceptably done." } } },
+      { root: "achieve", level: "Basic", viRoot: "đạt được", forms: { V: { word: "achieve", vi: "đạt được", ex: "You can achieve goals." }, N: { word: "achievement", vi: "thành tựu", ex: "It is a great achievement." }, Adj: { word: "achievable", vi: "có thể đạt được", ex: "Set achievable targets." }, Adv: { word: "achievably", vi: "có thể đạt được", ex: "Goals are achievably set." } } },
+      { root: "act2", level: "TOEIC", viRoot: "hoạt động", forms: { V: { word: "activate", vi: "kích hoạt", ex: "Activate your account." }, N: { word: "activation", vi: "sự kích hoạt", ex: "Activation is instant." }, Adj: { word: "active", vi: "chủ động", ex: "Stay active daily." }, Adv: { word: "actively", vi: "một cách chủ động", ex: "She works actively." } } },
+      { root: "add", level: "Basic", viRoot: "thêm vào", forms: { V: { word: "add", vi: "thêm vào", ex: "Add sugar to tea." }, N: { word: "addition", vi: "sự thêm vào", ex: "A new addition." }, Adj: { word: "additional", vi: "bổ sung", ex: "Additional info helps." }, Adv: { word: "additionally", vi: "ngoài ra", ex: "Additionally, we save time." } } },
+      { root: "adjust", level: "TOEIC", viRoot: "điều chỉnh", forms: { V: { word: "adjust", vi: "điều chỉnh", ex: "Adjust the mirror." }, N: { word: "adjustment", vi: "sự điều chỉnh", ex: "Minor adjustment needed." }, Adj: { word: "adjustable", vi: "có thể điều chỉnh", ex: "An adjustable chair." }, Adv: { word: "adjustably", vi: "tùy chỉnh được", ex: "Seats move adjustably." } } },
+      { root: "admire", level: "Basic", viRoot: "ngưỡng mộ", forms: { V: { word: "admire", vi: "ngưỡng mộ", ex: "I admire her courage." }, N: { word: "admiration", vi: "sự ngưỡng mộ", ex: "Full of admiration." }, Adj: { word: "admirable", vi: "đáng ngưỡng mộ", ex: "Admirable honesty." }, Adv: { word: "admirably", vi: "đáng khâm phục", ex: "He played admirably." } } },
+      { root: "adopt", level: "TOEIC", viRoot: "áp dụng / nhận nuôi", forms: { V: { word: "adopt", vi: "áp dụng", ex: "Adopt new methods." }, N: { word: "adoption", vi: "sự áp dụng", ex: "Adoption is rising." }, Adj: { word: "adoptive", vi: "nhận nuôi", ex: "Adoptive parents." }, Adv: { word: "adoptively", vi: "theo cách nhận nuôi", ex: "Adopted adoptively." } } },
+      { root: "advance", level: "TOEIC", viRoot: "tiến bộ", forms: { V: { word: "advance", vi: "tiến lên", ex: "Technology advances fast." }, N: { word: "advancement", vi: "sự thăng tiến", ex: "Career advancement." }, Adj: { word: "advanced", vi: "nâng cao", ex: "Advanced learners." }, Adv: { word: "advancement_adv", vi: "tiến bộ", ex: "They moved forward." } } },
+      { root: "advertise", level: "TOEIC", viRoot: "quảng cáo", forms: { V: { word: "advertise", vi: "quảng cáo", ex: "Advertise online." }, N: { word: "advertisement", vi: "quảng cáo", ex: "A TV advertisement." }, Adj: { word: "advertising", vi: "thuộc quảng cáo", ex: "Advertising budgets." }, Adv: { word: "advertised", vi: "được quảng cáo", ex: "Sold as advertised." } } },
+      { root: "advise", level: "Basic", viRoot: "khuyên bảo", forms: { V: { word: "advise", vi: "khuyên", ex: "Doctors advise rest." }, N: { word: "advice", vi: "lời khuyên", ex: "Good advice helps." }, Adj: { word: "advisable", vi: "nên làm", ex: "It is advisable to wait." }, Adv: { word: "advisedly", vi: "có cân nhắc", ex: "Act advisedly." } } },
+      { root: "agree", level: "Basic", viRoot: "đồng ý", forms: { V: { word: "agree", vi: "đồng ý", ex: "We agree on this." }, N: { word: "agreement", vi: "thỏa thuận", ex: "Sign the agreement." }, Adj: { word: "agreeable", vi: "dễ chịu / tán thành", ex: "An agreeable plan." }, Adv: { word: "agreeably", vi: "dễ chịu", ex: "She smiled agreeably." } } },
+      { root: "allow", level: "Basic", viRoot: "cho phép", forms: { V: { word: "allow", vi: "cho phép", ex: "Phones are allowed." }, N: { word: "allowance", vi: "trợ cấp", ex: "Monthly allowance." }, Adj: { word: "allowable", vi: "được phép", ex: "Allowable limits." }, Adv: { word: "allowably", vi: "trong giới hạn", ex: "Within allowable norms." } } },
+      { root: "amaze", level: "Basic", viRoot: "làm kinh ngạc", forms: { V: { word: "amaze", vi: "làm ngạc nhiên", ex: "The view amazes me." }, N: { word: "amazement", vi: "sự kinh ngạc", ex: "In total amazement." }, Adj: { word: "amazing", vi: "tuyệt vời", ex: "An amazing trip." }, Adv: { word: "amazingly", vi: "đáng kinh ngạc", ex: "Amazingly, he won." } } },
+      { root: "announce", level: "TOEIC", viRoot: "thông báo", forms: { V: { word: "announce", vi: "thông báo", ex: "Announce the winner." }, N: { word: "announcement", vi: "thông báo", ex: "Read the announcement." }, Adj: { word: "announced", vi: "được công bố", ex: "Newly announced policy." }, Adv: { word: "announcingly", vi: "như thông báo", ex: "Spoken announcingly." } } },
+      { root: "appear", level: "Basic", viRoot: "xuất hiện", forms: { V: { word: "appear", vi: "xuất hiện", ex: "Stars appear at night." }, N: { word: "appearance", vi: "ngoại hình / xuất hiện", ex: "First appearance." }, Adj: { word: "apparent", vi: "rõ ràng", ex: "It is apparent now." }, Adv: { word: "apparently", vi: "dường như", ex: "Apparently, it rained." } } },
+      { root: "apply", level: "TOEIC", viRoot: "ứng tuyển / áp dụng", forms: { V: { word: "apply", vi: "nộp đơn", ex: "Apply early." }, N: { word: "application", vi: "đơn / ứng dụng", ex: "Submit an application." }, Adj: { word: "applicable", vi: "áp dụng được", ex: "Applicable rules." }, Adv: { word: "applicably", vi: "tương thích", ex: "Applied applicably." } } },
+      { root: "appreciate", level: "TOEIC", viRoot: "cảm kích", forms: { V: { word: "appreciate", vi: "trân trọng", ex: "I appreciate your help." }, N: { word: "appreciation", vi: "sự cảm kích", ex: "Deep appreciation." }, Adj: { word: "appreciable", vi: "đáng kể", ex: "Appreciable gains." }, Adv: { word: "appreciably", vi: "đáng kể", ex: "Improved appreciably." } } },
+      { root: "approve", level: "TOEIC", viRoot: "phê duyệt", forms: { V: { word: "approve", vi: "chấp thuận", ex: "Approve the budget." }, N: { word: "approval", vi: "sự phê duyệt", ex: "Need approval." }, Adj: { word: "approved", vi: "đã duyệt", ex: "Approved design." }, Adv: { word: "approvingly", vi: "tán thưởng", ex: "Nodded approvingly." } } },
+      { root: "argue", level: "Basic", viRoot: "tranh luận", forms: { V: { word: "argue", vi: "tranh luận", ex: "Don't argue now." }, N: { word: "argument", vi: "cuộc tranh luận", ex: "A strong argument." }, Adj: { word: "argumentative", vi: "hay tranh cãi", ex: "Argumentative tone." }, Adv: { word: "argumentatively", vi: "một cách tranh luận", ex: "Spoke argumentatively." } } },
+      { root: "arrange", level: "TOEIC", viRoot: "sắp xếp", forms: { V: { word: "arrange", vi: "sắp xếp", ex: "Arrange a meeting." }, N: { word: "arrangement", vi: "sự sắp xếp", ex: "Travel arrangement." }, Adj: { word: "arranged", vi: "đã sắp xếp", ex: "Pre-arranged seats." }, Adv: { word: "arrangably", vi: "có thể sắp xếp", ex: "Arranged neatly." } } },
+      { root: "arrive", level: "Basic", viRoot: "đến nơi", forms: { V: { word: "arrive", vi: "đến", ex: "Trains arrive on time." }, N: { word: "arrival", vi: "sự đến nơi", ex: "On arrival." }, Adj: { word: "arriving", vi: "đang đến", ex: "Arriving guests." }, Adv: { word: "arrival_adv", vi: "lúc đến", ex: "Upon arrival." } } },
+      { root: "assess", level: "IELTS", viRoot: "đánh giá", forms: { V: { word: "assess", vi: "đánh giá", ex: "Assess the risk." }, N: { word: "assessment", vi: "sự đánh giá", ex: "Risk assessment." }, Adj: { word: "assessable", vi: "có thể đánh giá", ex: "Assessable skills." }, Adv: { word: "assessably", vi: "đo lường được", ex: "Assessed clearly." } } },
+      { root: "assist", level: "TOEIC", viRoot: "hỗ trợ", forms: { V: { word: "assist", vi: "hỗ trợ", ex: "Staff assist buyers." }, N: { word: "assistance", vi: "sự hỗ trợ", ex: "Customer assistance." }, Adj: { word: "assistant", vi: "hỗ trợ / phụ tá", ex: "Assistant manager." }, Adv: { word: "assistively", vi: "hỗ trợ", ex: "Used assistively." } } },
+      { root: "attract", level: "Basic", viRoot: "thu hút", forms: { V: { word: "attract", vi: "thu hút", ex: "Flowers attract bees." }, N: { word: "attraction", vi: "điểm thu hút", ex: "Tourist attraction." }, Adj: { word: "attractive", vi: "hấp dẫn", ex: "Attractive offer." }, Adv: { word: "attractively", vi: "hấp dẫn", ex: "Priced attractively." } } },
+      { root: "avoid", level: "Basic", viRoot: "tránh", forms: { V: { word: "avoid", vi: "tránh", ex: "Avoid traffic jams." }, N: { word: "avoidance", vi: "sự né tránh", ex: "Tax avoidance." }, Adj: { word: "avoidable", vi: "có thể tránh", ex: "Avoidable errors." }, Adv: { word: "avoidably", vi: "có thể tránh", ex: "Avoidably late." } } },
+      { root: "aware", level: "IELTS", viRoot: "nhận thức", forms: { V: { word: "awaken", vi: "đánh thức", ex: "Awaken early." }, N: { word: "awareness", vi: "nhận thức", ex: "Public awareness." }, Adj: { word: "aware", vi: "nhận thức được", ex: "Be aware of risks." }, Adv: { word: "awaringly", vi: "có ý thức", ex: "Acted awarely." } } },
+      { root: "balance", level: "TOEIC", viRoot: "cân bằng", forms: { V: { word: "balance", vi: "cân bằng", ex: "Balance work and life." }, N: { word: "balance", vi: "sự cân bằng", ex: "Work-life balance." }, Adj: { word: "balanced", vi: "cân bằng", ex: "A balanced diet." }, Adv: { word: "balancedly", vi: "cân đối", ex: "Balanced carefully." } } },
+      { root: "base", level: "Basic", viRoot: "nền tảng", forms: { V: { word: "base", vi: "dựa trên", ex: "Base facts on data." }, N: { word: "basis", vi: "cơ sở", ex: "On a daily basis." }, Adj: { word: "basic", vi: "cơ bản", ex: "Basic grammar." }, Adv: { word: "basically", vi: "về cơ bản", ex: "Basically true." } } },
+      { root: "beautify", level: "Basic", viRoot: "làm đẹp", forms: { V: { word: "beautify", vi: "làm đẹp", ex: "Parks beautify cities." }, N: { word: "beauty", vi: "vẻ đẹp", ex: "Natural beauty." }, Adj: { word: "beautiful", vi: "đẹp", ex: "Beautiful song." }, Adv: { word: "beautifully", vi: "đẹp đẽ", ex: "Sung beautifully." } } },
+      { root: "behave", level: "Basic", viRoot: "cư xử", forms: { V: { word: "behave", vi: "cư xử", ex: "Children behave well." }, N: { word: "behavior", vi: "hành vi", ex: "Good behavior." }, Adj: { word: "behavioral", vi: "thuộc hành vi", ex: "Behavioral study." }, Adv: { word: "behaviorally", vi: "về mặt hành vi", ex: "Studied behaviorally." } } },
+      { root: "believe", level: "Basic", viRoot: "tin tưởng", forms: { V: { word: "believe", vi: "tin", ex: "I believe in you." }, N: { word: "belief", vi: "niềm tin", ex: "Strong belief." }, Adj: { word: "believable", vi: "đáng tin", ex: "Believable story." }, Adv: { word: "believably", vi: "thuyết phục", ex: "Acted believably." } } },
+      { root: "benefit", level: "TOEIC", viRoot: "lợi ích", forms: { V: { word: "benefit", vi: "mang lại lợi ích", ex: "Exercise benefits health." }, N: { word: "benefit", vi: "lợi ích", ex: "Health benefits." }, Adj: { word: "beneficial", vi: "có lợi", ex: "Beneficial habits." }, Adv: { word: "beneficially", vi: "có lợi", ex: "Used beneficially." } } },
+      { root: "broaden", level: "IELTS", viRoot: "mở rộng", forms: { V: { word: "broaden", vi: "mở rộng", ex: "Travel broadens minds." }, N: { word: "breadth", vi: "chiều rộng", ex: "Breadth of knowledge." }, Adj: { word: "broad", vi: "rộng lớn", ex: "Broad spectrum." }, Adv: { word: "broadly", vi: "rộng rãi", ex: "Broadly speaking." } } },
+      { root: "build", level: "Basic", viRoot: "xây dựng", forms: { V: { word: "build", vi: "xây dựng", ex: "Build strong habits." }, N: { word: "building", vi: "tòa nhà", ex: "Tall building." }, Adj: { word: "built", vi: "được xây", ex: "Well-built house." }, Adv: { word: "buildably", vi: "có thể xây", ex: "Built solidly." } } },
+      { root: "calculate", level: "IELTS", viRoot: "tính toán", forms: { V: { word: "calculate", vi: "tính toán", ex: "Calculate costs." }, N: { word: "calculation", vi: "phép tính", ex: "Careful calculation." }, Adj: { word: "calculated", vi: "có tính toán", ex: "Calculated risk." }, Adv: { word: "calculatedly", vi: "có chủ đích", ex: "Planned calculatedly." } } },
+      { root: "care", level: "Basic", viRoot: "chăm sóc", forms: { V: { word: "care", vi: "quan tâm", ex: "Care for elders." }, N: { word: "care", vi: "sự chăm sóc", ex: "Health care." }, Adj: { word: "careful", vi: "cẩn thận", ex: "Careful reading." }, Adv: { word: "carefully", vi: "cẩn thận", ex: "Drive carefully." } } },
+      { root: "celebrate", level: "Basic", viRoot: "ăn mừng", forms: { V: { word: "celebrate", vi: "tổ chức ăn mừng", ex: "Celebrate success." }, N: { word: "celebration", vi: "lễ kỷ niệm", ex: "New Year celebration." }, Adj: { word: "celebratory", vi: "mang tính kỷ niệm", ex: "Celebratory dinner." }, Adv: { word: "celebratorily", vi: "hân hoan", ex: "Cheered celebratorily." } } },
+      { root: "challenge", level: "TOEIC", viRoot: "thử thách", forms: { V: { word: "challenge", vi: "thách thức", ex: "Challenge yourself." }, N: { word: "challenge", vi: "thử thách", ex: "Big challenge." }, Adj: { word: "challenging", vi: "đầy thử thách", ex: "Challenging task." }, Adv: { word: "challengingly", vi: "thách thức", ex: "Looked challengingly." } } },
+      { root: "change", level: "Basic", viRoot: "thay đổi", forms: { V: { word: "change", vi: "thay đổi", ex: "Change habits." }, N: { word: "change", vi: "sự thay đổi", ex: "Climate change." }, Adj: { word: "changeable", vi: "hay thay đổi", ex: "Changeable weather." }, Adv: { word: "changeably", vi: "thay đổi được", ex: "Shift changeably." } } },
+      { root: "choose", level: "Basic", viRoot: "lựa chọn", forms: { V: { word: "choose", vi: "chọn", ex: "Choose wisely." }, N: { word: "choice", vi: "sự lựa chọn", ex: "Good choice." }, Adj: { word: "chosen", vi: "được chọn", ex: "Chosen path." }, Adv: { word: "choosily", vi: "kén chọn", ex: "Picked choosily." } } },
+      { root: "clarify", level: "IELTS", viRoot: "làm rõ", forms: { V: { word: "clarify", vi: "làm rõ", ex: "Clarify the rule." }, N: { word: "clarification", vi: "sự làm rõ", ex: "Need clarification." }, Adj: { word: "clear", vi: "rõ ràng", ex: "Clear answer." }, Adv: { word: "clearly", vi: "rõ ràng", ex: "Explain clearly." } } },
+      { root: "classify", level: "IELTS", viRoot: "phân loại", forms: { V: { word: "classify", vi: "phân loại", ex: "Classify data." }, N: { word: "classification", vi: "sự phân loại", ex: "Data classification." }, Adj: { word: "classified", vi: "được phân loại", ex: "Classified files." }, Adv: { word: "classifiably", vi: "có thể phân loại", ex: "Grouped classifiably." } } },
+      { root: "collect", level: "Basic", viRoot: "thu thập", forms: { V: { word: "collect", vi: "sưu tầm", ex: "Collect stamps." }, N: { word: "collection", vi: "bộ sưu tập", ex: "Art collection." }, Adj: { word: "collective", vi: "tập thể", ex: "Collective effort." }, Adv: { word: "collectively", vi: "cùng nhau", ex: "Worked collectively." } } },
+      { root: "combine", level: "TOEIC", viRoot: "kết hợp", forms: { V: { word: "combine", vi: "kết hợp", ex: "Combine theory and practice." }, N: { word: "combination", vi: "sự kết hợp", ex: "Great combination." }, Adj: { word: "combined", vi: "kết hợp", ex: "Combined score." }, Adv: { word: "combinedly", vi: "kết hợp", ex: "Joined combinedly." } } },
+      { root: "comfort", level: "Basic", viRoot: "an ủi / thoải mái", forms: { V: { word: "comfort", vi: "an ủi", ex: "Comfort a friend." }, N: { word: "comfort", vi: "sự thoải mái", ex: "Home comfort." }, Adj: { word: "comfortable", vi: "thoải mái", ex: "Comfortable shoes." }, Adv: { word: "comfortably", vi: "thoải mái", ex: "Sit comfortably." } } },
+      { root: "communicate", level: "TOEIC", viRoot: "giao tiếp", forms: { V: { word: "communicate", vi: "giao tiếp", ex: "Communicate clearly." }, N: { word: "communication", vi: "sự giao tiếp", ex: "Effective communication." }, Adj: { word: "communicative", vi: "cởi mở giao tiếp", ex: "Communicative team." }, Adv: { word: "communicatively", vi: "giao tiếp tốt", ex: "Spoke communicatively." } } },
+      { root: "compare", level: "IELTS", viRoot: "so sánh", forms: { V: { word: "compare", vi: "so sánh", ex: "Compare two plans." }, N: { word: "comparison", vi: "sự so sánh", ex: "In comparison." }, Adj: { word: "comparable", vi: "tương đương", ex: "Comparable results." }, Adv: { word: "comparably", vi: "tương đương", ex: "Comparably priced." } } },
+      { root: "complete", level: "Basic", viRoot: "hoàn thành", forms: { V: { word: "complete", vi: "hoàn thành", ex: "Complete the form." }, N: { word: "completion", vi: "sự hoàn thành", ex: "On completion." }, Adj: { word: "complete", vi: "đầy đủ", ex: "Complete guide." }, Adv: { word: "completely", vi: "hoàn toàn", ex: "Completely agree." } } },
+      { root: "concentrate", level: "IELTS", viRoot: "tập trung", forms: { V: { word: "concentrate", vi: "tập trung", ex: "Concentrate on study." }, N: { word: "concentration", vi: "sự tập trung", ex: "High concentration." }, Adj: { word: "concentrated", vi: "tập trung cao", ex: "Concentrated effort." }, Adv: { word: "concentratedly", vi: "chăm chú", ex: "Worked concentratedly." } } },
+      { root: "conclude", level: "IELTS", viRoot: "kết luận", forms: { V: { word: "conclude", vi: "kết luận", ex: "Conclude the talk." }, N: { word: "conclusion", vi: "kết luận", ex: "In conclusion." }, Adj: { word: "conclusive", vi: "thuyết phục", ex: "Conclusive proof." }, Adv: { word: "conclusively", vi: "dứt khoát", ex: "Proved conclusively." } } },
+      { root: "confide", level: "Basic", viRoot: "tin cậy", forms: { V: { word: "confide", vi: "tâm sự", ex: "Confide in mentors." }, N: { word: "confidence", vi: "sự tự tin", ex: "Self-confidence." }, Adj: { word: "confident", vi: "tự tin", ex: "Confident speaker." }, Adv: { word: "confidently", vi: "tự tin", ex: "Answered confidently." } } },
+      { root: "confirm", level: "TOEIC", viRoot: "xác nhận", forms: { V: { word: "confirm", vi: "xác nhận", ex: "Confirm booking." }, N: { word: "confirmation", vi: "sự xác nhận", ex: "Booking confirmation." }, Adj: { word: "confirmed", vi: "đã xác nhận", ex: "Confirmed flight." }, Adv: { word: "confirmingly", vi: "xác nhận", ex: "Replied confirmingly." } } },
+      { root: "connect", level: "Basic", viRoot: "kết nối", forms: { V: { word: "connect", vi: "kết nối", ex: "Connect to Wi-Fi." }, N: { word: "connection", vi: "sự kết nối", ex: "Strong connection." }, Adj: { word: "connected", vi: "kết nối", ex: "Connected devices." }, Adv: { word: "connectedly", vi: "liên kết", ex: "Linked connectedly." } } },
+      { root: "consider", level: "TOEIC", viRoot: "cân nhắc", forms: { V: { word: "consider", vi: "cân nhắc", ex: "Consider all options." }, N: { word: "consideration", vi: "sự cân nhắc", ex: "Under consideration." }, Adj: { word: "considerable", vi: "đáng kể", ex: "Considerable time." }, Adv: { word: "considerably", vi: "đáng kể", ex: "Grew considerably." } } },
+      { root: "construct", level: "IELTS", viRoot: "xây dựng", forms: { V: { word: "construct", vi: "xây dựng", ex: "Construct bridges." }, N: { word: "construction", vi: "sự xây dựng", ex: "Under construction." }, Adj: { word: "constructive", vi: "mang tính xây dựng", ex: "Constructive feedback." }, Adv: { word: "constructively", vi: "xây dựng", ex: "Critiqued constructively." } } },
+      { root: "consume", level: "IELTS", viRoot: "tiêu thụ", forms: { V: { word: "consume", vi: "tiêu thụ", ex: "Consume less energy." }, N: { word: "consumption", vi: "sự tiêu thụ", ex: "Energy consumption." }, Adj: { word: "consumable", vi: "tiêu hao", ex: "Consumable goods." }, Adv: { word: "consumably", vi: "tiêu thụ được", ex: "Used consumably." } } },
+      { root: "contribute", level: "IELTS", viRoot: "đóng góp", forms: { V: { word: "contribute", vi: "đóng góp", ex: "Contribute ideas." }, N: { word: "contribution", vi: "sự đóng góp", ex: "Valuable contribution." }, Adj: { word: "contributory", vi: "góp phần", ex: "Contributory factor." }, Adv: { word: "contributively", vi: "đóng góp", ex: "Added contributively." } } },
+      { root: "convenience", level: "TOEIC", viRoot: "tiện lợi", forms: { V: { word: "convenience", vi: "làm thuận tiện", ex: "Convenience matters." }, N: { word: "convenience", vi: "sự tiện lợi", ex: "At your convenience." }, Adj: { word: "convenient", vi: "tiện lợi", ex: "Convenient location." }, Adv: { word: "conveniently", vi: "tiện lợi", ex: "Located conveniently." } } },
+      { root: "cooperate", level: "TOEIC", viRoot: "hợp tác", forms: { V: { word: "cooperate", vi: "hợp tác", ex: "Cooperate closely." }, N: { word: "cooperation", vi: "sự hợp tác", ex: "International cooperation." }, Adj: { word: "cooperative", vi: "hợp tác", ex: "Cooperative spirit." }, Adv: { word: "cooperatively", vi: "hợp tác", ex: "Worked cooperatively." } } },
+      { root: "correct", level: "Basic", viRoot: "sửa đúng", forms: { V: { word: "correct", vi: "sửa lỗi", ex: "Correct the mistake." }, N: { word: "correction", vi: "sự sửa chữa", ex: "Make a correction." }, Adj: { word: "correct", vi: "chính xác", ex: "Correct answer." }, Adv: { word: "correctly", vi: "chính xác", ex: "Spelled correctly." } } },
+      { root: "criticize", level: "IELTS", viRoot: "phê bình", forms: { V: { word: "criticize", vi: "phê bình", ex: "Criticize fairly." }, N: { word: "criticism", vi: "sự phê bình", ex: "Constructive criticism." }, Adj: { word: "critical", vi: "quan trọng / phê phán", ex: "Critical thinking." }, Adv: { word: "critically", vi: "phản biện", ex: "Think critically." } } },
+      { root: "cultivate", level: "IELTS", viRoot: "trau dồi", forms: { V: { word: "cultivate", vi: "trau dồi", ex: "Cultivate patience." }, N: { word: "cultivation", vi: "sự canh tác / trau dồi", ex: "Crop cultivation." }, Adj: { word: "cultivated", vi: "trau dồi / có văn hóa", ex: "Cultivated mind." }, Adv: { word: "cultivably", vi: "có thể trồng", ex: "Cultivated well." } } },
+      { root: "curious", level: "Basic", viRoot: "tò mò", forms: { V: { word: "curiosity_v", vi: "khơi gợi tò mò", ex: "Spark curiosity." }, N: { word: "curiosity", vi: "sự tò mò", ex: "Childlike curiosity." }, Adj: { word: "curious", vi: "tò mò", ex: "Curious kid." }, Adv: { word: "curiously", vi: "tò mò", ex: "Asked curiously." } } },
+      { root: "danger", level: "Basic", viRoot: "nguy hiểm", forms: { V: { word: "endanger", vi: "gây nguy hiểm", ex: "Pollution endangers life." }, N: { word: "danger", vi: "mối nguy hiểm", ex: "Avoid danger." }, Adj: { word: "dangerous", vi: "nguy hiểm", ex: "Dangerous road." }, Adv: { word: "dangerously", vi: "nguy hiểm", ex: "Driving dangerously." } } },
+      { root: "decorate", level: "Basic", viRoot: "trang trí", forms: { V: { word: "decorate", vi: "trang trí", ex: "Decorate the room." }, N: { word: "decoration", vi: "đồ trang trí", ex: "Holiday decoration." }, Adj: { word: "decorative", vi: "mang tính trang trí", ex: "Decorative lights." }, Adv: { word: "decoratively", vi: "đẹp mắt", ex: "Arranged decoratively." } } },
+      { root: "defend", level: "IELTS", viRoot: "bảo vệ", forms: { V: { word: "defend", vi: "bảo vệ", ex: "Defend rights." }, N: { word: "defense", vi: "sự phòng thủ", ex: "Self-defense." }, Adj: { word: "defensive", vi: "phòng thủ", ex: "Defensive stance." }, Adv: { word: "defensively", vi: "phòng thủ", ex: "Replied defensively." } } },
+      { root: "define", level: "IELTS", viRoot: "định nghĩa", forms: { V: { word: "define", vi: "định nghĩa", ex: "Define the term." }, N: { word: "definition", vi: "định nghĩa", ex: "Clear definition." }, Adj: { word: "definite", vi: "rõ ràng / xác định", ex: "Definite plan." }, Adv: { word: "definitely", vi: "chắc chắn", ex: "Definitely yes." } } },
+      { root: "deliver", level: "TOEIC", viRoot: "giao hàng", forms: { V: { word: "deliver", vi: "giao hàng", ex: "Deliver on time." }, N: { word: "delivery", vi: "sự giao hàng", ex: "Free delivery." }, Adj: { word: "deliverable", vi: "có thể giao", ex: "Deliverable items." }, Adv: { word: "deliverably", vi: "giao được", ex: "Shipped reliably." } } },
+      { root: "demonstrate", level: "IELTS", viRoot: "chứng minh", forms: { V: { word: "demonstrate", vi: "minh họa", ex: "Demonstrate skill." }, N: { word: "demonstration", vi: "sự minh họa", ex: "Live demonstration." }, Adj: { word: "demonstrative", vi: "biểu cảm", ex: "Demonstrative tone." }, Adv: { word: "demonstratively", vi: "rõ rệt", ex: "Shown demonstratively." } } },
+      { root: "depend", level: "Basic", viRoot: "phụ thuộc", forms: { V: { word: "depend", vi: "phụ thuộc", ex: "Results depend on effort." }, N: { word: "dependence", vi: "sự phụ thuộc", ex: "Economic dependence." }, Adj: { word: "dependent", vi: "phụ thuộc", ex: "Dependent child." }, Adv: { word: "dependently", vi: "phụ thuộc", ex: "Acted dependently." } } },
+      { root: "describe", level: "Basic", viRoot: "mô tả", forms: { V: { word: "describe", vi: "mô tả", ex: "Describe the scene." }, N: { word: "description", vi: "sự mô tả", ex: "Short description." }, Adj: { word: "descriptive", vi: "miêu tả", ex: "Descriptive writing." }, Adv: { word: "descriptively", vi: "sinh động", ex: "Written descriptively." } } },
+      { root: "destroy", level: "Basic", viRoot: "phá hủy", forms: { V: { word: "destroy", vi: "phá hủy", ex: "Fires destroy forests." }, N: { word: "destruction", vi: "sự phá hủy", ex: "Environmental destruction." }, Adj: { word: "destructive", vi: "tàn phá", ex: "Destructive storm." }, Adv: { word: "destructively", vi: "tàn phá", ex: "Spread destructively." } } },
+      { root: "determine", level: "TOEIC", viRoot: "quyết tâm", forms: { V: { word: "determine", vi: "xác định", ex: "Determine goals." }, N: { word: "determination", vi: "sự quyết tâm", ex: "Strong determination." }, Adj: { word: "determined", vi: "quyết tâm", ex: "Determined team." }, Adv: { word: "determinedly", vi: "quyết tâm", ex: "Worked determinedly." } } },
+      { root: "differ", level: "Basic", viRoot: "khác biệt", forms: { V: { word: "differ", vi: "khác nhau", ex: "Opinions differ." }, N: { word: "difference", vi: "sự khác biệt", ex: "Big difference." }, Adj: { word: "different", vi: "khác nhau", ex: "Different styles." }, Adv: { word: "differently", vi: "khác nhau", ex: "Think differently." } } },
+      { root: "direct", level: "TOEIC", viRoot: "hướng dẫn", forms: { V: { word: "direct", vi: "hướng dẫn", ex: "Direct the project." }, N: { word: "direction", vi: "phương hướng", ex: "Wrong direction." }, Adj: { word: "direct", vi: "trực tiếp", ex: "Direct flight." }, Adv: { word: "directly", vi: "trực tiếp", ex: "Contact directly." } } },
+      { root: "discover", level: "Basic", viRoot: "khám phá", forms: { V: { word: "discover", vi: "khám phá", ex: "Discover new places." }, N: { word: "discovery", vi: "sự khám phá", ex: "Scientific discovery." }, Adj: { word: "discoverable", vi: "có thể khám phá", ex: "Discoverable clues." }, Adv: { word: "discoverably", vi: "dễ nhận ra", ex: "Found easily." } } },
+      { root: "discuss", level: "Basic", viRoot: "thảo luận", forms: { V: { word: "discuss", vi: "thảo luận", ex: "Discuss the topic." }, N: { word: "discussion", vi: "cuộc thảo luận", ex: "Group discussion." }, Adj: { word: "discussable", vi: "có thể bàn", ex: "Discussable points." }, Adv: { word: "discussively", vi: "thảo luận", ex: "Reviewed together." } } },
+      { root: "distribute", level: "TOEIC", viRoot: "phân phối", forms: { V: { word: "distribute", vi: "phân phối", ex: "Distribute flyers." }, N: { word: "distribution", vi: "sự phân phối", ex: "Wide distribution." }, Adj: { word: "distributive", vi: "phân phối", ex: "Distributive system." }, Adv: { word: "distributively", vi: "phân bổ", ex: "Shared evenly." } } },
+      { root: "educate", level: "Basic", viRoot: "giáo dục", forms: { V: { word: "educate", vi: "giáo dục", ex: "Educate youth." }, N: { word: "education", vi: "giáo dục", ex: "Higher education." }, Adj: { word: "educational", vi: "mang tính giáo dục", ex: "Educational game." }, Adv: { word: "educationally", vi: "về giáo dục", ex: "Beneficial educationally." } } },
+      { root: "effect", level: "IELTS", viRoot: "tác động", forms: { V: { word: "effect", vi: "thực hiện", ex: "Effect change." }, N: { word: "effect", vi: "hiệu quả", ex: "Side effect." }, Adj: { word: "effective", vi: "hiệu quả", ex: "Effective method." }, Adv: { word: "effectively", vi: "hiệu quả", ex: "Work effectively." } } },
+      { root: "employ", level: "TOEIC", viRoot: "tuyển dụng", forms: { V: { word: "employ", vi: "thuê / sử dụng", ex: "Employ skilled staff." }, N: { word: "employment", vi: "việc làm", ex: "Full employment." }, Adj: { word: "employable", vi: "dễ xin việc", ex: "Employable skills." }, Adv: { word: "employably", vi: "có thể tuyển", ex: "Skilled for work." } } },
+      { root: "encourage", level: "Basic", viRoot: "khuyến khích", forms: { V: { word: "encourage", vi: "khuyến khích", ex: "Encourage reading." }, N: { word: "encouragement", vi: "sự khuyến khích", ex: "Words of encouragement." }, Adj: { word: "encouraging", vi: "đáng khích lệ", ex: "Encouraging news." }, Adv: { word: "encouragingly", vi: "khích lệ", ex: "Smiled encouragingly." } } },
+      { root: "enjoy", level: "Basic", viRoot: "thích thú", forms: { V: { word: "enjoy", vi: "tận hưởng", ex: "Enjoy the trip." }, N: { word: "enjoyment", vi: "niềm vui", ex: "For your enjoyment." }, Adj: { word: "enjoyable", vi: "thú vị", ex: "Enjoyable evening." }, Adv: { word: "enjoyably", vi: "vui vẻ", ex: "Spent enjoyably." } } },
+      { root: "equip", level: "TOEIC", viRoot: "trang bị", forms: { V: { word: "equip", vi: "trang bị", ex: "Equip labs well." }, N: { word: "equipment", vi: "thiết bị", ex: "Office equipment." }, Adj: { word: "equipped", vi: "được trang bị", ex: "Well-equipped room." }, Adv: { word: "equippingly", vi: "trang bị", ex: "Fitted out." } } },
+      { root: "establish", level: "IELTS", viRoot: "thiết lập", forms: { V: { word: "establish", vi: "thành lập", ex: "Establish trust." }, N: { word: "establishment", vi: "sự thiết lập", ex: "Business establishment." }, Adj: { word: "established", vi: "đã thành lập", ex: "Established brand." }, Adv: { word: "establishedly", vi: "ổn định", ex: "Firmly set." } } },
+      { root: "evaluate", level: "IELTS", viRoot: "đánh giá", forms: { V: { word: "evaluate", vi: "đánh giá", ex: "Evaluate results." }, N: { word: "evaluation", vi: "sự đánh giá", ex: "Performance evaluation." }, Adj: { word: "evaluative", vi: "đánh giá", ex: "Evaluative criteria." }, Adv: { word: "evaluatively", vi: "đánh giá", ex: "Reviewed carefully." } } },
+      { root: "examine", level: "IELTS", viRoot: "kiểm tra", forms: { V: { word: "examine", vi: "kiểm tra", ex: "Examine evidence." }, N: { word: "examination", vi: "sự kiểm tra", ex: "Final examination." }, Adj: { word: "examined", vi: "đã kiểm tra", ex: "Carefully examined." }, Adv: { word: "examinably", vi: "kiểm tra được", ex: "Checked thoroughly." } } },
+      { root: "expand", level: "TOEIC", viRoot: "mở rộng", forms: { V: { word: "expand", vi: "mở rộng", ex: "Expand markets." }, N: { word: "expansion", vi: "sự mở rộng", ex: "Rapid expansion." }, Adj: { word: "expansive", vi: "rộng lớn", ex: "Expansive view." }, Adv: { word: "expansively", vi: "rộng rãi", ex: "Spoke expansively." } } },
+      { root: "expect", level: "Basic", viRoot: "mong đợi", forms: { V: { word: "expect", vi: "kỳ vọng", ex: "Expect delays." }, N: { word: "expectation", vi: "sự kỳ vọng", ex: "High expectations." }, Adj: { word: "expected", vi: "dự kiến", ex: "Expected arrival." }, Adv: { word: "expectedly", vi: "như dự kiến", ex: "Arrived expectedly." } } },
+      { root: "explain", level: "Basic", viRoot: "giải thích", forms: { V: { word: "explain", vi: "giải thích", ex: "Explain clearly." }, N: { word: "explanation", vi: "lời giải thích", ex: "Simple explanation." }, Adj: { word: "explanatory", vi: "giải thích", ex: "Explanatory notes." }, Adv: { word: "explanatorily", vi: "giải thích", ex: "Clarified clearly." } } },
+      { root: "explore", level: "Basic", viRoot: "khám phá", forms: { V: { word: "explore", vi: "thám hiểm", ex: "Explore nature." }, N: { word: "exploration", vi: "sự thám hiểm", ex: "Space exploration." }, Adj: { word: "exploratory", vi: "khám phá", ex: "Exploratory mission." }, Adv: { word: "exploratorily", vi: "thăm dò", ex: "Tested carefully." } } },
+      { root: "express", level: "Basic", viRoot: "diễn đạt", forms: { V: { word: "express", vi: "bày tỏ", ex: "Express feelings." }, N: { word: "expression", vi: "sự diễn đạt", ex: "Facial expression." }, Adj: { word: "expressive", vi: "biểu cảm", ex: "Expressive voice." }, Adv: { word: "expressively", vi: "biểu cảm", ex: "Read expressively." } } },
+      { root: "extend", level: "TOEIC", viRoot: "mở rộng / gia hạn", forms: { V: { word: "extend", vi: "gia hạn", ex: "Extend the deadline." }, N: { word: "extension", vi: "sự gia hạn", ex: "Visa extension." }, Adj: { word: "extensive", vi: "rộng khắp", ex: "Extensive research." }, Adv: { word: "extensively", vi: "rộng rãi", ex: "Traveled extensively." } } },
+      { root: "fail", level: "Basic", viRoot: "thất bại", forms: { V: { word: "fail", vi: "thất bại", ex: "Don't fear to fail." }, N: { word: "failure", vi: "sự thất bại", ex: "Learn from failure." }, Adj: { word: "failed", vi: "thất bại", ex: "Failed attempt." }, Adv: { word: "failingly", vi: "thất bại", ex: "Tried again." } } },
+      { root: "familiar", level: "Basic", viRoot: "quen thuộc", forms: { V: { word: "familiarize", vi: "làm quen", ex: "Familiarize with tools." }, N: { word: "familiarity", vi: "sự quen thuộc", ex: "Local familiarity." }, Adj: { word: "familiar", vi: "quen thuộc", ex: "Familiar face." }, Adv: { word: "familiarly", vi: "thân thuộc", ex: "Greeted familiarly." } } },
+      { root: "finance", level: "TOEIC", viRoot: "tài chính", forms: { V: { word: "finance", vi: "tài trợ", ex: "Finance projects." }, N: { word: "finance", vi: "tài chính", ex: "Personal finance." }, Adj: { word: "financial", vi: "thuộc tài chính", ex: "Financial plan." }, Adv: { word: "financially", vi: "về tài chính", ex: "Financially sound." } } },
+      { root: "flex", level: "TOEIC", viRoot: "linh hoạt", forms: { V: { word: "flex", vi: "uốn / linh hoạt", ex: "Flex schedules." }, N: { word: "flexibility", vi: "sự linh hoạt", ex: "Work flexibility." }, Adj: { word: "flexible", vi: "linh hoạt", ex: "Flexible hours." }, Adv: { word: "flexibly", vi: "linh hoạt", ex: "Adapted flexibly." } } },
+      { root: "focus", level: "Basic", viRoot: "tập trung", forms: { V: { word: "focus", vi: "tập trung", ex: "Focus on goals." }, N: { word: "focus", vi: "trọng tâm", ex: "Main focus." }, Adj: { word: "focused", vi: "tập trung", ex: "Focused student." }, Adv: { word: "focusedly", vi: "tập trung", ex: "Studied focusedly." } } },
+      { root: "form", level: "Basic", viRoot: "hình thành", forms: { V: { word: "form", vi: "tạo thành", ex: "Form good habits." }, N: { word: "formation", vi: "sự hình thành", ex: "Team formation." }, Adj: { word: "formative", vi: "hình thành", ex: "Formative years." }, Adv: { word: "formatively", vi: "nền tảng", ex: "Shaped early." } } },
+      { root: "found", level: "IELTS", viRoot: "thành lập", forms: { V: { word: "found", vi: "sáng lập", ex: "Found a company." }, N: { word: "foundation", vi: "nền tảng", ex: "Strong foundation." }, Adj: { word: "foundational", vi: "nền tảng", ex: "Foundational skills." }, Adv: { word: "foundationally", vi: "cốt lõi", ex: "Built solidly." } } },
+      { root: "frequent", level: "TOEIC", viRoot: "thường xuyên", forms: { V: { word: "frequent", vi: "thường đến", ex: "Frequent cafes." }, N: { word: "frequency", vi: "tần suất", ex: "High frequency." }, Adj: { word: "frequent", vi: "thường xuyên", ex: "Frequent trains." }, Adv: { word: "frequently", vi: "thường xuyên", ex: "Visit frequently." } } },
+      { root: "generate", level: "IELTS", viRoot: "tạo ra", forms: { V: { word: "generate", vi: "tạo ra", ex: "Generate ideas." }, N: { word: "generation", vi: "thế hệ / sự tạo ra", ex: "Next generation." }, Adj: { word: "generative", vi: "sáng tạo", ex: "Generative AI." }, Adv: { word: "generatively", vi: "tạo sinh", ex: "Created clearly." } } },
+      { root: "global", level: "IELTS", viRoot: "toàn cầu", forms: { V: { word: "globalize", vi: "toàn cầu hóa", ex: "Globalize markets." }, N: { word: "globalization", vi: "toàn cầu hóa", ex: "Economic globalization." }, Adj: { word: "global", vi: "toàn cầu", ex: "Global impact." }, Adv: { word: "globally", vi: "toàn cầu", ex: "Sold globally." } } },
+      { root: "govern", level: "IELTS", viRoot: "quản lý / cai trị", forms: { V: { word: "govern", vi: "điều hành", ex: "Laws govern society." }, N: { word: "government", vi: "chính phủ", ex: "Local government." }, Adj: { word: "governmental", vi: "thuộc chính phủ", ex: "Governmental policy." }, Adv: { word: "governmentally", vi: "về chính phủ", ex: "Managed publicly." } } },
+      { root: "grow", level: "Basic", viRoot: "phát triển", forms: { V: { word: "grow", vi: "lớn lên / tăng", ex: "Plants grow fast." }, N: { word: "growth", vi: "sự tăng trưởng", ex: "Economic growth." }, Adj: { word: "growing", vi: "đang tăng", ex: "Growing demand." }, Adv: { word: "growingly", vi: "ngày càng", ex: "Growingly popular." } } },
+      { root: "guide", level: "Basic", viRoot: "hướng dẫn", forms: { V: { word: "guide", vi: "dẫn dắt", ex: "Guide beginners." }, N: { word: "guidance", vi: "sự hướng dẫn", ex: "Career guidance." }, Adj: { word: "guiding", vi: "chỉ dẫn", ex: "Guiding light." }, Adv: { word: "guidedly", vi: "có hướng dẫn", ex: "Followed carefully." } } },
+      { root: "harm", level: "Basic", viRoot: "gây hại", forms: { V: { word: "harm", vi: "làm hại", ex: "Smoking harms health." }, N: { word: "harm", vi: "tổn hại", ex: "No harm done." }, Adj: { word: "harmful", vi: "có hại", ex: "Harmful smoke." }, Adv: { word: "harmfully", vi: "có hại", ex: "Affected harmfully." } } },
+      { root: "help", level: "Basic", viRoot: "giúp đỡ", forms: { V: { word: "help", vi: "giúp đỡ", ex: "Help each other." }, N: { word: "help", vi: "sự giúp đỡ", ex: "Need help." }, Adj: { word: "helpful", vi: "hữu ích", ex: "Helpful tips." }, Adv: { word: "helpfully", vi: "tận tình", ex: "Replied helpfully." } } },
+      { root: "imagine", level: "Basic", viRoot: "tưởng tượng", forms: { V: { word: "imagine", vi: "tưởng tượng", ex: "Imagine a world." }, N: { word: "imagination", vi: "trí tưởng tượng", ex: "Rich imagination." }, Adj: { word: "imaginative", vi: "giàu trí tưởng tượng", ex: "Imaginative story." }, Adv: { word: "imaginatively", vi: "sáng tạo", ex: "Written imaginatively." } } },
+      { root: "implement", level: "TOEIC", viRoot: "triển khai", forms: { V: { word: "implement", vi: "thực thi", ex: "Implement plans." }, N: { word: "implementation", vi: "sự triển khai", ex: "Smooth implementation." }, Adj: { word: "implementable", vi: "khả thi", ex: "Implementable idea." }, Adv: { word: "implementably", vi: "khả thi", ex: "Applied smoothly." } } },
+      { root: "improve", level: "Basic", viRoot: "cải thiện", forms: { V: { word: "improve", vi: "cải thiện", ex: "Improve English." }, N: { word: "improvement", vi: "sự cải thiện", ex: "Big improvement." }, Adj: { word: "improved", vi: "được cải thiện", ex: "Improved skills." }, Adv: { word: "improvably", vi: "có thể cải thiện", ex: "Bettered steadily." } } },
+      { root: "include", level: "Basic", viRoot: "bao gồm", forms: { V: { word: "include", vi: "bao gồm", ex: "Include examples." }, N: { word: "inclusion", vi: "sự bao gồm", ex: "Social inclusion." }, Adj: { word: "inclusive", vi: "toàn diện", ex: "Inclusive policy." }, Adv: { word: "inclusively", vi: "bao trùm", ex: "Counted inclusively." } } },
+      { root: "indicate", level: "IELTS", viRoot: "chỉ ra", forms: { V: { word: "indicate", vi: "chỉ ra", ex: "Data indicates growth." }, N: { word: "indication", vi: "dấu hiệu", ex: "Clear indication." }, Adj: { word: "indicative", vi: "cho thấy", ex: "Indicative trend." }, Adv: { word: "indicatively", vi: "biểu thị", ex: "Shown clearly." } } },
+      { root: "inform", level: "TOEIC", viRoot: "thông báo", forms: { V: { word: "inform", vi: "cho biết", ex: "Inform the team." }, N: { word: "information", vi: "thông tin", ex: "Useful information." }, Adj: { word: "informative", vi: "nhiều thông tin", ex: "Informative talk." }, Adv: { word: "informatively", vi: "bổ ích", ex: "Explained informatively." } } },
+      { root: "inspect", level: "TOEIC", viRoot: "kiểm tra", forms: { V: { word: "inspect", vi: "thanh tra", ex: "Inspect goods." }, N: { word: "inspection", vi: "sự kiểm tra", ex: "Safety inspection." }, Adj: { word: "inspectable", vi: "kiểm tra được", ex: "Inspectable parts." }, Adv: { word: "inspectingly", vi: "soi xét", ex: "Looked inspectingly." } } },
+      { root: "inspire", level: "Basic", viRoot: "truyền cảm hứng", forms: { V: { word: "inspire", vi: "truyền cảm hứng", ex: "Inspire students." }, N: { word: "inspiration", vi: "nguồn cảm hứng", ex: "Daily inspiration." }, Adj: { word: "inspiring", vi: "truyền cảm hứng", ex: "Inspiring speech." }, Adv: { word: "inspiringly", vi: "đầy cảm hứng", ex: "Spoke inspiringly." } } },
+      { root: "instruct", level: "TOEIC", viRoot: "hướng dẫn", forms: { V: { word: "instruct", vi: "chỉ dẫn", ex: "Instruct staff." }, N: { word: "instruction", vi: "hướng dẫn", ex: "Read instructions." }, Adj: { word: "instructive", vi: "mang tính chỉ dẫn", ex: "Instructive guide." }, Adv: { word: "instructively", vi: "bổ ích", ex: "Taught instructively." } } },
+      { root: "intend", level: "Basic", viRoot: "dự định", forms: { V: { word: "intend", vi: "dự định", ex: "I intend to finish." }, N: { word: "intention", vi: "ý định", ex: "Good intentions." }, Adj: { word: "intentional", vi: "cố ý", ex: "Intentional act." }, Adv: { word: "intentionally", vi: "cố ý", ex: "Done intentionally." } } },
+      { root: "invest", level: "TOEIC", viRoot: "đầu tư", forms: { V: { word: "invest", vi: "đầu tư", ex: "Invest in learning." }, N: { word: "investment", vi: "sự đầu tư", ex: "Long-term investment." }, Adj: { word: "investable", vi: "đáng đầu tư", ex: "Investable asset." }, Adv: { word: "investably", vi: "đầu tư được", ex: "Allocated wisely." } } },
+      { root: "invite", level: "Basic", viRoot: "mời", forms: { V: { word: "invite", vi: "mời", ex: "Invite friends." }, N: { word: "invitation", vi: "lời mời", ex: "Wedding invitation." }, Adj: { word: "inviting", vi: "hấp dẫn / mời gọi", ex: "Inviting smile." }, Adv: { word: "invitingly", vi: "mời gọi", ex: "Smiled invitingly." } } },
+      { root: "involve", level: "TOEIC", viRoot: "liên quan", forms: { V: { word: "involve", vi: "tham gia", ex: "Involve everyone." }, N: { word: "involvement", vi: "sự tham gia", ex: "Active involvement." }, Adj: { word: "involved", vi: "liên quan", ex: "Involved parties." }, Adv: { word: "involvedly", vi: "sâu sắc", ex: "Engaged deeply." } } },
+      { root: "judge", level: "Basic", viRoot: "đánh giá", forms: { V: { word: "judge", vi: "phán đoán", ex: "Don't judge quickly." }, N: { word: "judgment", vi: "sự phán đoán", ex: "Good judgment." }, Adj: { word: "judgmental", vi: "hay phán xét", ex: "Judgmental remark." }, Adv: { word: "judgmentally", vi: "phán xét", ex: "Spoke judgmentally." } } },
+      { root: "justify", level: "IELTS", viRoot: "biện minh", forms: { V: { word: "justify", vi: "chứng minh hợp lý", ex: "Justify actions." }, N: { word: "justification", vi: "sự biện minh", ex: "No justification." }, Adj: { word: "justifiable", vi: "chính đáng", ex: "Justifiable reason." }, Adv: { word: "justifiably", vi: "hợp lý", ex: "Justifiably proud." } } },
+      { root: "knowledge", level: "Basic", viRoot: "kiến thức", forms: { V: { word: "acknowledge", vi: "công nhận", ex: "Acknowledge effort." }, N: { word: "knowledge", vi: "kiến thức", ex: "General knowledge." }, Adj: { word: "knowledgeable", vi: "am hiểu", ex: "Knowledgeable guide." }, Adv: { word: "knowledgeably", vi: "am hiểu", ex: "Spoke knowledgeably." } } },
+      { root: "lead", level: "TOEIC", viRoot: "dẫn dắt", forms: { V: { word: "lead", vi: "dẫn đầu", ex: "Lead by example." }, N: { word: "leadership", vi: "khả năng lãnh đạo", ex: "Strong leadership." }, Adj: { word: "leading", vi: "hàng đầu", ex: "Leading expert." }, Adv: { word: "leadingly", vi: "dẫn dắt", ex: "Guided strongly." } } },
+      { root: "limit", level: "Basic", viRoot: "giới hạn", forms: { V: { word: "limit", vi: "giới hạn", ex: "Limit screen time." }, N: { word: "limitation", vi: "hạn chế", ex: "Time limitation." }, Adj: { word: "limited", vi: "hạn chế", ex: "Limited seats." }, Adv: { word: "limitedly", vi: "hạn chế", ex: "Available limitedly." } } },
+      { root: "maintain", level: "TOEIC", viRoot: "duy trì", forms: { V: { word: "maintain", vi: "bảo trì", ex: "Maintain quality." }, N: { word: "maintenance", vi: "sự bảo trì", ex: "Routine maintenance." }, Adj: { word: "maintainable", vi: "dễ bảo trì", ex: "Maintainable code." }, Adv: { word: "maintainably", vi: "bền vững", ex: "Kept cleanly." } } },
+      { root: "measure", level: "IELTS", viRoot: "đo lường", forms: { V: { word: "measure", vi: "đo lường", ex: "Measure progress." }, N: { word: "measurement", vi: "sự đo lường", ex: "Exact measurement." }, Adj: { word: "measurable", vi: "đo được", ex: "Measurable goals." }, Adv: { word: "measurably", vi: "đo được", ex: "Improved measurably." } } },
+      { root: "motivate", level: "Basic", viRoot: "tạo động lực", forms: { V: { word: "motivate", vi: "thúc đẩy", ex: "Motivate learners." }, N: { word: "motivation", vi: "động lực", ex: "Inner motivation." }, Adj: { word: "motivated", vi: "có động lực", ex: "Motivated team." }, Adv: { word: "motivatively", vi: "khích lệ", ex: "Worked eagerly." } } },
+      { root: "move", level: "Basic", viRoot: "di chuyển", forms: { V: { word: "move", vi: "di chuyển", ex: "Move forward." }, N: { word: "movement", vi: "chuyển động", ex: "Social movement." }, Adj: { word: "movable", vi: "di chuyển được", ex: "Movable parts." }, Adv: { word: "movably", vi: "linh hoạt", ex: "Shifted easily." } } },
+      { root: "observe", level: "IELTS", viRoot: "quan sát", forms: { V: { word: "observe", vi: "quan sát", ex: "Observe carefully." }, N: { word: "observation", vi: "sự quan sát", ex: "Careful observation." }, Adj: { word: "observant", vi: "tinh ý", ex: "Observant reader." }, Adv: { word: "observantly", vi: "tinh ý", ex: "Noticed observantly." } } },
+      { root: "operate", level: "TOEIC", viRoot: "vận hành", forms: { V: { word: "operate", vi: "vận hành", ex: "Operate machines." }, N: { word: "operation", vi: "sự vận hành", ex: "Smooth operation." }, Adj: { word: "operational", vi: "đang hoạt động", ex: "Operational system." }, Adv: { word: "operationally", vi: "về vận hành", ex: "Runs operationally." } } },
+      { root: "organize", level: "TOEIC", viRoot: "tổ chức", forms: { V: { word: "organize", vi: "sắp xếp", ex: "Organize events." }, N: { word: "organization", vi: "tổ chức", ex: "Nonprofit organization." }, Adj: { word: "organized", vi: "có tổ chức", ex: "Organized notes." }, Adv: { word: "organizedly", vi: "ngăn nắp", ex: "Planned neatly." } } },
+      { root: "participate", level: "TOEIC", viRoot: "tham gia", forms: { V: { word: "participate", vi: "tham gia", ex: "Participate actively." }, N: { word: "participation", vi: "sự tham gia", ex: "Full participation." }, Adj: { word: "participatory", vi: "có sự tham gia", ex: "Participatory model." }, Adv: { word: "participatively", vi: "cùng tham gia", ex: "Joined actively." } } },
+      { root: "perform", level: "TOEIC", viRoot: "biểu diễn / thực hiện", forms: { V: { word: "perform", vi: "thực hiện", ex: "Perform tasks." }, N: { word: "performance", vi: "hiệu suất / biểu diễn", ex: "Great performance." }, Adj: { word: "performable", vi: "có thể thực hiện", ex: "Performable duties." }, Adv: { word: "performingly", vi: "trôi chảy", ex: "Played smoothly." } } },
+      { root: "permit", level: "TOEIC", viRoot: "cho phép", forms: { V: { word: "permit", vi: "cho phép", ex: "Weather permits." }, N: { word: "permission", vi: "sự cho phép", ex: "Ask permission." }, Adj: { word: "permissible", vi: "được phép", ex: "Permissible speed." }, Adv: { word: "permissibly", vi: "hợp lệ", ex: "Allowed safely." } } },
+      { root: "persist", level: "IELTS", viRoot: "kiên trì", forms: { V: { word: "persist", vi: "kiên trì", ex: "Persist in practice." }, N: { word: "persistence", vi: "sự kiên trì", ex: "Persistence pays." }, Adj: { word: "persistent", vi: "kiên trì", ex: "Persistent effort." }, Adv: { word: "persistently", vi: "kiên trì", ex: "Tried persistently." } } },
+      { root: "persuade", level: "IELTS", viRoot: "thuyết phục", forms: { V: { word: "persuade", vi: "thuyết phục", ex: "Persuade clients." }, N: { word: "persuasion", vi: "sự thuyết phục", ex: "Art of persuasion." }, Adj: { word: "persuasive", vi: "có sức thuyết phục", ex: "Persuasive argument." }, Adv: { word: "persuasively", vi: "thuyết phục", ex: "Spoke persuasively." } } },
+      { root: "pollute", level: "Basic", viRoot: "gây ô nhiễm", forms: { V: { word: "pollute", vi: "làm ô nhiễm", ex: "Factories pollute air." }, N: { word: "pollution", vi: "sự ô nhiễm", ex: "Air pollution." }, Adj: { word: "polluted", vi: "bị ô nhiễm", ex: "Polluted river." }, Adv: { word: "pollutingly", vi: "gây ô nhiễm", ex: "Emitted pollutants." } } },
+      { root: "populate", level: "IELTS", viRoot: "dân cư", forms: { V: { word: "populate", vi: "sinh sống", ex: "Birds populate islands." }, N: { word: "population", vi: "dân số", ex: "World population." }, Adj: { word: "populated", vi: "đông dân", ex: "Densely populated." }, Adv: { word: "populously", vi: "đông đúc", ex: "Settled densely." } } },
+      { root: "predict", level: "IELTS", viRoot: "dự đoán", forms: { V: { word: "predict", vi: "dự đoán", ex: "Predict trends." }, N: { word: "prediction", vi: "lời dự đoán", ex: "Accurate prediction." }, Adj: { word: "predictable", vi: "dễ đoán", ex: "Predictable result." }, Adv: { word: "predictably", vi: "dễ đoán", ex: "Ended predictably." } } },
+      { root: "prepare", level: "Basic", viRoot: "chuẩn bị", forms: { V: { word: "prepare", vi: "chuẩn bị", ex: "Prepare early." }, N: { word: "preparation", vi: "sự chuẩn bị", ex: "Exam preparation." }, Adj: { word: "prepared", vi: "đã chuẩn bị", ex: "Well-prepared speaker." }, Adv: { word: "preparedly", vi: "sẵn sàng", ex: "Acted preparedly." } } },
+      { root: "prevent", level: "TOEIC", viRoot: "ngăn chặn", forms: { V: { word: "prevent", vi: "phòng ngừa", ex: "Prevent errors." }, N: { word: "prevention", vi: "sự phòng ngừa", ex: "Disease prevention." }, Adj: { word: "preventive", vi: "phòng ngừa", ex: "Preventive care." }, Adv: { word: "preventively", vi: "phòng ngừa", ex: "Treated preventively." } } },
+      { root: "produce", level: "TOEIC", viRoot: "sản xuất", forms: { V: { word: "produce", vi: "sản xuất", ex: "Produce quality goods." }, N: { word: "production", vi: "sự sản xuất", ex: "Mass production." }, Adj: { word: "productive", vi: "năng suất", ex: "Productive meeting." }, Adv: { word: "productively", vi: "hiệu quả", ex: "Worked productively." } } },
+      { root: "progress", level: "TOEIC", viRoot: "tiến bộ", forms: { V: { word: "progress", vi: "tiến triển", ex: "Progress steadily." }, N: { word: "progression", vi: "sự tiến triển", ex: "Career progression." }, Adj: { word: "progressive", vi: "tiến bộ", ex: "Progressive ideas." }, Adv: { word: "progressively", vi: "dần dần", ex: "Improved progressively." } } },
+      { root: "promote", level: "TOEIC", viRoot: "thúc đẩy / thăng chức", forms: { V: { word: "promote", vi: "quảng bá", ex: "Promote products." }, N: { word: "promotion", vi: "sự thăng chức", ex: "Sales promotion." }, Adj: { word: "promotional", vi: "khuyến mãi", ex: "Promotional offer." }, Adv: { word: "promotionally", vi: "quảng bá", ex: "Ran promotionally." } } },
+      { root: "protect", level: "Basic", viRoot: "bảo vệ", forms: { V: { word: "protect", vi: "bảo vệ", ex: "Protect wildlife." }, N: { word: "protection", vi: "sự bảo vệ", ex: "Data protection." }, Adj: { word: "protective", vi: "bảo vệ", ex: "Protective gear." }, Adv: { word: "protectively", vi: "che chở", ex: "Held protectively." } } },
+      { root: "provide", level: "TOEIC", viRoot: "cung cấp", forms: { V: { word: "provide", vi: "cung cấp", ex: "Provide support." }, N: { word: "provision", vi: "sự cung cấp", ex: "Food provision." }, Adj: { word: "provisional", vi: "tạm thời", ex: "Provisional plan." }, Adv: { word: "provisionally", vi: "tạm thời", ex: "Agreed provisionally." } } },
+      { root: "publish", level: "TOEIC", viRoot: "xuất bản", forms: { V: { word: "publish", vi: "xuất bản", ex: "Publish research." }, N: { word: "publication", vi: "ấn phẩm", ex: "Academic publication." }, Adj: { word: "published", vi: "đã xuất bản", ex: "Published paper." }, Adv: { word: "publishably", vi: "xuất bản được", ex: "Ready to print." } } },
+      { root: "qualify", level: "TOEIC", viRoot: "đủ điều kiện", forms: { V: { word: "qualify", vi: "đạt chuẩn", ex: "Qualify for finals." }, N: { word: "qualification", vi: "bằng cấp / năng lực", ex: "Required qualification." }, Adj: { word: "qualified", vi: "đủ trình độ", ex: "Qualified teacher." }, Adv: { word: "qualifiedly", vi: "có điều kiện", ex: "Approved cautiously." } } },
+      { root: "react", level: "Basic", viRoot: "phản ứng", forms: { V: { word: "react", vi: "phản ứng", ex: "React calmly." }, N: { word: "reaction", vi: "phản ứng", ex: "Chain reaction." }, Adj: { word: "reactive", vi: "phản ứng", ex: "Reactive metal." }, Adv: { word: "reactively", vi: "phản ứng", ex: "Acted reactively." } } },
+      { root: "recognize", level: "TOEIC", viRoot: "công nhận", forms: { V: { word: "recognize", vi: "nhận ra", ex: "Recognize talent." }, N: { word: "recognition", vi: "sự công nhận", ex: "Global recognition." }, Adj: { word: "recognizable", vi: "dễ nhận ra", ex: "Recognizable voice." }, Adv: { word: "recognizably", vi: "dễ nhận ra", ex: "Changed recognizably." } } },
+      { root: "recommend", level: "TOEIC", viRoot: "giới thiệu / đề xuất", forms: { V: { word: "recommend", vi: "đề xuất", ex: "Recommend this book." }, N: { word: "recommendation", vi: "lời đề xuất", ex: "Strong recommendation." }, Adj: { word: "recommended", vi: "được khuyên dùng", ex: "Recommended app." }, Adv: { word: "recommendably", vi: "đáng giới thiệu", ex: "Worth trying." } } },
+      { root: "reduce", level: "Basic", viRoot: "giảm bớt", forms: { V: { word: "reduce", vi: "giảm", ex: "Reduce waste." }, N: { word: "reduction", vi: "sự giảm bớt", ex: "Cost reduction." }, Adj: { word: "reducible", vi: "có thể giảm", ex: "Reducible risks." }, Adv: { word: "reducibly", vi: "giảm được", ex: "Cut noticeably." } } },
+      { root: "reflect", level: "IELTS", viRoot: "phản ánh / suy ngẫm", forms: { V: { word: "reflect", vi: "phản chiếu", ex: "Mirrors reflect light." }, N: { word: "reflection", vi: "sự phản chiếu", ex: "Deep reflection." }, Adj: { word: "reflective", vi: "suy tư", ex: "Reflective mood." }, Adv: { word: "reflectively", vi: "trầm tư", ex: "Thought reflectively." } } },
+      { root: "refuse", level: "Basic", viRoot: "từ chối", forms: { V: { word: "refuse", vi: "từ chối", ex: "Refuse spam." }, N: { word: "refusal", vi: "sự từ chối", ex: "Polite refusal." }, Adj: { word: "refusable", vi: "có thể từ chối", ex: "Refusable offer." }, Adv: { word: "refusably", vi: "từ chối", ex: "Declined politely." } } },
+      { root: "register", level: "TOEIC", viRoot: "đăng ký", forms: { V: { word: "register", vi: "đăng ký", ex: "Register online." }, N: { word: "registration", vi: "sự đăng ký", ex: "Free registration." }, Adj: { word: "registered", vi: "đã đăng ký", ex: "Registered user." }, Adv: { word: "registerably", vi: "đăng ký được", ex: "Signed up." } } },
+      { root: "regulate", level: "IELTS", viRoot: "điều tiết", forms: { V: { word: "regulate", vi: "quy định", ex: "Regulate markets." }, N: { word: "regulation", vi: "quy định", ex: "Safety regulation." }, Adj: { word: "regulatory", vi: "thuộc quy định", ex: "Regulatory body." }, Adv: { word: "regulatorily", vi: "theo quy định", ex: "Supervised strictly." } } },
+      { root: "reject", level: "TOEIC", viRoot: "từ chối", forms: { V: { word: "reject", vi: "bác bỏ", ex: "Reject false claims." }, N: { word: "rejection", vi: "sự từ chối", ex: "Job rejection." }, Adj: { word: "rejected", vi: "bị từ chối", ex: "Rejected draft." }, Adv: { word: "rejectingly", vi: "từ chối", ex: "Shook head." } } },
+      { root: "relax", level: "Basic", viRoot: "thư giãn", forms: { V: { word: "relax", vi: "thư giãn", ex: "Relax on Sundays." }, N: { word: "relaxation", vi: "sự thư giãn", ex: "Music for relaxation." }, Adj: { word: "relaxing", vi: "thư giãn", ex: "Relaxing bath." }, Adv: { word: "relaxingly", vi: "thư giãn", ex: "Played relaxingly." } } },
+      { root: "rely", level: "TOEIC", viRoot: "dựa vào", forms: { V: { word: "rely", vi: "tin cậy", ex: "Rely on facts." }, N: { word: "reliability", vi: "độ tin cậy", ex: "High reliability." }, Adj: { word: "reliable", vi: "đáng tin cậy", ex: "Reliable source." }, Adv: { word: "reliably", vi: "đáng tin cậy", ex: "Delivered reliably." } } },
+      { root: "remove", level: "Basic", viRoot: "loại bỏ", forms: { V: { word: "remove", vi: "gỡ bỏ", ex: "Remove old files." }, N: { word: "removal", vi: "sự loại bỏ", ex: "Waste removal." }, Adj: { word: "removable", vi: "có thể tháo rời", ex: "Removable cover." }, Adv: { word: "removably", vi: "tháo được", ex: "Detached easily." } } },
+      { root: "repeat", level: "Basic", viRoot: "lặp lại", forms: { V: { word: "repeat", vi: "nhắc lại", ex: "Repeat the word." }, N: { word: "repetition", vi: "sự lặp lại", ex: "Avoid repetition." }, Adj: { word: "repetitive", vi: "lặp đi lặp lại", ex: "Repetitive task." }, Adv: { word: "repetitively", vi: "lặp lại", ex: "Said repetitively." } } },
+      { root: "replace", level: "TOEIC", viRoot: "thay thế", forms: { V: { word: "replace", vi: "thay thế", ex: "Replace batteries." }, N: { word: "replacement", vi: "sự thay thế", ex: "Free replacement." }, Adj: { word: "replaceable", vi: "thay thế được", ex: "Replaceable parts." }, Adv: { word: "replaceably", vi: "thay được", ex: "Swapped cleanly." } } },
+      { root: "report", level: "TOEIC", viRoot: "báo cáo", forms: { V: { word: "report", vi: "báo cáo", ex: "Report issues." }, N: { word: "report", vi: "báo cáo", ex: "Annual report." }, Adj: { word: "reported", vi: "được báo cáo", ex: "Reported figures." }, Adv: { word: "reportedly", vi: "theo báo cáo", ex: "Reportedly rising." } } },
+      { root: "require", level: "TOEIC", viRoot: "yêu cầu", forms: { V: { word: "require", vi: "đòi hỏi", ex: "Tasks require focus." }, N: { word: "requirement", vi: "yêu cầu", ex: "Entry requirement." }, Adj: { word: "requisite", vi: "cần thiết", ex: "Requisite skills." }, Adv: { word: "requisitely", vi: "cần thiết", ex: "Met fully." } } },
+      { root: "research", level: "IELTS", viRoot: "nghiên cứu", forms: { V: { word: "research", vi: "nghiên cứu", ex: "Research topics." }, N: { word: "research", vi: "nghiên cứu", ex: "Scientific research." }, Adj: { word: "researchable", vi: "nghiên cứu được", ex: "Researchable issue." }, Adv: { word: "researchably", vi: "có cơ sở", ex: "Studied deeply." } } },
+      { root: "resolve", level: "IELTS", viRoot: "giải quyết", forms: { V: { word: "resolve", vi: "giải quyết", ex: "Resolve conflicts." }, N: { word: "resolution", vi: "sự giải quyết", ex: "Peaceful resolution." }, Adj: { word: "resolute", vi: "kiên quyết", ex: "Resolute leader." }, Adv: { word: "resolutely", vi: "kiên quyết", ex: "Stood resolutely." } } },
+      { root: "respond", level: "TOEIC", viRoot: "phản hồi", forms: { V: { word: "respond", vi: "trả lời", ex: "Respond promptly." }, N: { word: "response", vi: "phản hồi", ex: "Quick response." }, Adj: { word: "responsive", vi: "phản hồi nhanh", ex: "Responsive team." }, Adv: { word: "responsively", vi: "nhanh nhạy", ex: "Answered responsively." } } },
+      { root: "restore", level: "IELTS", viRoot: "khôi phục", forms: { V: { word: "restore", vi: "phục hồi", ex: "Restore old art." }, N: { word: "restoration", vi: "sự phục hồi", ex: "Temple restoration." }, Adj: { word: "restorative", vi: "phục hồi", ex: "Restorative sleep." }, Adv: { word: "restoratively", vi: "phục hồi", ex: "Healed well." } } },
+      { root: "restrict", level: "IELTS", viRoot: "hạn chế", forms: { V: { word: "restrict", vi: "giới hạn", ex: "Restrict access." }, N: { word: "restriction", vi: "sự hạn chế", ex: "Age restriction." }, Adj: { word: "restrictive", vi: "hạn chế", ex: "Restrictive rule." }, Adv: { word: "restrictively", vi: "hạn chế", ex: "Applied strictly." } } },
+      { root: "result", level: "Basic", viRoot: "kết quả", forms: { V: { word: "result", vi: "dẫn đến", ex: "Hard work results well." }, N: { word: "result", vi: "kết quả", ex: "Final result." }, Adj: { word: "resultant", vi: "do kết quả", ex: "Resultant delay." }, Adv: { word: "resultantly", vi: "kết quả là", ex: "Happened afterward." } } },
+      { root: "retain", level: "TOEIC", viRoot: "giữ lại", forms: { V: { word: "retain", vi: "duy trì", ex: "Retain talent." }, N: { word: "retention", vi: "sự duy trì", ex: "Customer retention." }, Adj: { word: "retentive", vi: "nhớ lâu", ex: "Retentive memory." }, Adv: { word: "retentively", vi: "ghi nhớ", ex: "Kept in mind." } } },
+      { root: "revise", level: "Basic", viRoot: "ôn tập / sửa lại", forms: { V: { word: "revise", vi: "sửa lại", ex: "Revise essays." }, N: { word: "revision", vi: "sự ôn tập", ex: "Exam revision." }, Adj: { word: "revised", vi: "đã chỉnh sửa", ex: "Revised edition." }, Adv: { word: "revisably", vi: "sửa được", ex: "Updated cleanly." } } },
+      { root: "satisfy", level: "TOEIC", viRoot: "làm hài lòng", forms: { V: { word: "satisfy", vi: "đáp ứng", ex: "Satisfy customers." }, N: { word: "satisfaction", vi: "sự hài lòng", ex: "Customer satisfaction." }, Adj: { word: "satisfactory", vi: "thỏa đáng", ex: "Satisfactory score." }, Adv: { word: "satisfactorily", vi: "thỏa đáng", ex: "Met expectations." } } },
+      { root: "secure", level: "TOEIC", viRoot: "bảo mật", forms: { V: { word: "secure", vi: "bảo vệ", ex: "Secure accounts." }, N: { word: "security", vi: "an ninh", ex: "Cyber security." }, Adj: { word: "secure", vi: "an toàn", ex: "Secure password." }, Adv: { word: "securely", vi: "an toàn", ex: "Stored securely." } } },
+      { root: "select", level: "TOEIC", viRoot: "lựa chọn", forms: { V: { word: "select", vi: "chọn", ex: "Select options." }, N: { word: "selection", vi: "sự lựa chọn", ex: "Wide selection." }, Adj: { word: "selective", vi: "có chọn lọc", ex: "Selective hearing." }, Adv: { word: "selectively", vi: "có chọn lọc", ex: "Picked selectively." } } },
+      { root: "serve", level: "Basic", viRoot: "phục vụ", forms: { V: { word: "serve", vi: "phục vụ", ex: "Serve guests." }, N: { word: "service", vi: "dịch vụ", ex: "Customer service." }, Adj: { word: "serviceable", vi: "dùng được", ex: "Serviceable gear." }, Adv: { word: "serviceably", vi: "bền bỉ", ex: "Worked well." } } },
+      { root: "sign", level: "Basic", viRoot: "ký tên", forms: { V: { word: "sign", vi: "ký", ex: "Sign here." }, N: { word: "signature", vi: "chữ ký", ex: "Digital signature." }, Adj: { word: "signed", vi: "đã ký", ex: "Signed contract." }, Adv: { word: "signedly", vi: "rõ ràng", ex: "Confirmed clearly." } } },
+      { root: "simplify", level: "Basic", viRoot: "đơn giản hóa", forms: { V: { word: "simplify", vi: "đơn giản hóa", ex: "Simplify steps." }, N: { word: "simplicity", vi: "sự đơn giản", ex: "Simplicity wins." }, Adj: { word: "simple", vi: "đơn giản", ex: "Simple rule." }, Adv: { word: "simply", vi: "đơn giản", ex: "Simply stated." } } },
+      { root: "solve", level: "Basic", viRoot: "giải quyết", forms: { V: { word: "solve", vi: "giải", ex: "Solve puzzles." }, N: { word: "solution", vi: "giải pháp", ex: "Smart solution." }, Adj: { word: "solvable", vi: "có thể giải", ex: "Solvable problem." }, Adv: { word: "solvably", vi: "giải được", ex: "Worked out." } } },
+      { root: "specify", level: "TOEIC", viRoot: "chỉ rõ", forms: { V: { word: "specify", vi: "quy định rõ", ex: "Specify dates." }, N: { word: "specification", vi: "thông số kỹ thuật", ex: "Product specification." }, Adj: { word: "specific", vi: "cụ thể", ex: "Specific goal." }, Adv: { word: "specifically", vi: "cụ thể", ex: "Designed specifically." } } },
+      { root: "strengthen", level: "Basic", viRoot: "củng cố", forms: { V: { word: "strengthen", vi: "làm mạnh thêm", ex: "Strengthen bonds." }, N: { word: "strength", vi: "sức mạnh", ex: "Inner strength." }, Adj: { word: "strong", vi: "mạnh mẽ", ex: "Strong team." }, Adv: { word: "strongly", vi: "mạnh mẽ", ex: "Strongly agree." } } },
+      { root: "suggest", level: "Basic", viRoot: "đề xuất", forms: { V: { word: "suggest", vi: "gợi ý", ex: "Suggest ideas." }, N: { word: "suggestion", vi: "lời gợi ý", ex: "Helpful suggestion." }, Adj: { word: "suggestive", vi: "gợi mở", ex: "Suggestive title." }, Adv: { word: "suggestively", vi: "gợi ý", ex: "Hinted suggestively." } } },
+      { root: "support", level: "Basic", viRoot: "hỗ trợ", forms: { V: { word: "support", vi: "ủng hộ", ex: "Support local shops." }, N: { word: "support", vi: "sự hỗ trợ", ex: "Tech support." }, Adj: { word: "supportive", vi: "ủng hộ", ex: "Supportive friends." }, Adv: { word: "supportively", vi: "ủng hộ", ex: "Cheered supportively." } } },
+      { root: "survive", level: "IELTS", viRoot: "sống sót / tồn tại", forms: { V: { word: "survive", vi: "tồn tại", ex: "Species survive change." }, N: { word: "survival", vi: "sự tồn tại", ex: "Survival skills." }, Adj: { word: "survivable", vi: "có thể sống sót", ex: "Survivable climate." }, Adv: { word: "survivably", vi: "tồn tại được", ex: "Endured well." } } },
+      { root: "symbolize", level: "IELTS", viRoot: "tượng trưng", forms: { V: { word: "symbolize", vi: "biểu trưng", ex: "Doves symbolize peace." }, N: { word: "symbol", vi: "biểu tượng", ex: "National symbol." }, Adj: { word: "symbolic", vi: "mang tính biểu tượng", ex: "Symbolic gesture." }, Adv: { word: "symbolically", vi: "tượng trưng", ex: "Shown symbolically." } } },
+      { root: "transform", level: "IELTS", viRoot: "biến đổi", forms: { V: { word: "transform", vi: "chuyển hóa", ex: "AI transforms work." }, N: { word: "transformation", vi: "sự biến đổi", ex: "Digital transformation." }, Adj: { word: "transformative", vi: "mang tính đột phá", ex: "Transformative tool." }, Adv: { word: "transformatively", vi: "đột phá", ex: "Changed deeply." } } },
+      { root: "translate", level: "Basic", viRoot: "dịch thuật", forms: { V: { word: "translate", vi: "dịch", ex: "Translate texts." }, N: { word: "translation", vi: "bản dịch", ex: "Accurate translation." }, Adj: { word: "translatable", vi: "dịch được", ex: "Translatable idioms." }, Adv: { word: "translatably", vi: "dịch được", ex: "Rendered well." } } },
+      { root: "treat", level: "Basic", viRoot: "đối xử / điều trị", forms: { V: { word: "treat", vi: "điều trị", ex: "Treat patients." }, N: { word: "treatment", vi: "sự điều trị", ex: "Medical treatment." }, Adj: { word: "treatable", vi: "chữa được", ex: "Treatable illness." }, Adv: { word: "treatably", vi: "chữa được", ex: "Cured early." } } },
+      { root: "understand", level: "Basic", viRoot: "hiểu", forms: { V: { word: "understand", vi: "hiểu", ex: "Understand rules." }, N: { word: "understanding", vi: "sự thấu hiểu", ex: "Mutual understanding." }, Adj: { word: "understandable", vi: "dễ hiểu", ex: "Understandable fear." }, Adv: { word: "understandably", vi: "dễ hiểu", ex: "Understandably upset." } } },
+      { root: "unite", level: "Basic", viRoot: "đoàn kết", forms: { V: { word: "unite", vi: "hợp nhất", ex: "Unite for peace." }, N: { word: "unity", vi: "sự đoàn kết", ex: "National unity." }, Adj: { word: "united", vi: "đoàn kết", ex: "United front." }, Adv: { word: "unitedly", vi: "đồng lòng", ex: "Stood together." } } },
+      { root: "use", level: "Basic", viRoot: "sử dụng", forms: { V: { word: "use", vi: "dùng", ex: "Use tools wisely." }, N: { word: "usage", vi: "cách dùng", ex: "Word usage." }, Adj: { word: "useful", vi: "hữu ích", ex: "Useful app." }, Adv: { word: "usefully", vi: "hữu ích", ex: "Applied usefully." } } },
+      { root: "value", level: "TOEIC", viRoot: "giá trị", forms: { V: { word: "value", vi: "coi trọng", ex: "Value time." }, N: { word: "value", vi: "giá trị", ex: "Core value." }, Adj: { word: "valuable", vi: "có giá trị", ex: "Valuable lesson." }, Adv: { word: "valuably", vi: "quý giá", ex: "Contributed valuably." } } },
+      { root: "vary", level: "IELTS", viRoot: "đa dạng", forms: { V: { word: "vary", vi: "thay đổi", ex: "Prices vary." }, N: { word: "variety", vi: "sự đa dạng", ex: "Wide variety." }, Adj: { word: "various", vi: "đa dạng", ex: "Various topics." }, Adv: { word: "variously", vi: "khác nhau", ex: "Grouped variously." } } },
+      { root: "verify", level: "TOEIC", viRoot: "xác minh", forms: { V: { word: "verify", vi: "kiểm chứng", ex: "Verify email." }, N: { word: "verification", vi: "sự xác minh", ex: "Two-step verification." }, Adj: { word: "verifiable", vi: "kiểm chứng được", ex: "Verifiable facts." }, Adv: { word: "verifiably", vi: "xác thực được", ex: "Proven verifiably." } } },
+      { root: "warn", level: "Basic", viRoot: "cảnh báo", forms: { V: { word: "warn", vi: "cảnh báo", ex: "Signs warn drivers." }, N: { word: "warning", vi: "lời cảnh báo", ex: "Storm warning." }, Adj: { word: "warning", vi: "cảnh báo", ex: "Warning bell." }, Adv: { word: "warningly", vi: "cảnh báo", ex: "Looked warningly." } } },
+      { root: "widen", level: "Basic", viRoot: "mở rộng", forms: { V: { word: "widen", vi: "mở rộng", ex: "Widen roads." }, N: { word: "width", vi: "chiều rộng", ex: "Road width." }, Adj: { word: "wide", vi: "rộng", ex: "Wide range." }, Adv: { word: "widely", vi: "rộng rãi", ex: "Widely used." } } },
+      { root: "win", level: "Basic", viRoot: "chiến thắng", forms: { V: { word: "win", vi: "thắng", ex: "Win the match." }, N: { word: "winner", vi: "người chiến thắng", ex: "Prize winner." }, Adj: { word: "winning", vi: "chiến thắng", ex: "Winning team." }, Adv: { word: "winningly", vi: "duyên dáng", ex: "Smiled winningly." } } },
+      { root: "wonder", level: "Basic", viRoot: "tự hỏi / kỳ quan", forms: { V: { word: "wonder", vi: "tự hỏi", ex: "I wonder why." }, N: { word: "wonder", vi: "kỳ quan", ex: "Seven wonders." }, Adj: { word: "wonderful", vi: "tuyệt vời", ex: "Wonderful day." }, Adv: { word: "wonderfully", vi: "tuyệt vời", ex: "Sang wonderfully." } } }
+    ];
+
+    // =========================================================
+    // 2. DỮ LIỆU PREFIX & SUFFIX
+    // =========================================================
+    const PREFIXES = [
+      { code: "un-", meaning: "không, phủ định (Adj/V)", example: "unhappy", exVi: "không vui", base: "happy" },
+      { code: "re-", meaning: "làm lại, trở lại (V)", example: "rewrite", exVi: "viết lại", base: "write" },
+      { code: "dis-", meaning: "không, trái ngược (V/N/Adj)", example: "disagree", exVi: "không đồng ý", base: "agree" },
+      { code: "mis-", meaning: "sai, nhầm lẫn (V/N)", example: "misunderstand", exVi: "hiểu nhầm", base: "understand" },
+      { code: "pre-", meaning: "trước, sớm hơn", example: "preview", exVi: "xem trước", base: "view" },
+      { code: "over-", meaning: "quá mức, vượt quá", example: "overwork", exVi: "làm việc quá sức", base: "work" },
+      { code: "im-/in-", meaning: "không (trước p, m, b hoặc gốc Latin)", example: "impossible", exVi: "không thể", base: "possible" },
+      { code: "sub-", meaning: "dưới, phụ", example: "subway", exVi: "tàu điện ngầm", base: "way" },
+      { code: "anti-", meaning: "chống lại, đối lập", example: "antisocial", exVi: "chống đối xã hội", base: "social" },
+      { code: "auto-", meaning: "tự động, tự thân", example: "autoplay", exVi: "tự phát", base: "play" },
+      { code: "bi-", meaning: "hai, hai lần", example: "bilingual", exVi: "song ngữ", base: "lingual" },
+      { code: "co-", meaning: "cùng, đồng", example: "coworker", exVi: "đồng nghiệp", base: "worker" },
+      { code: "de-", meaning: "loại bỏ, đảo ngược", example: "defrost", exVi: "rã đông", base: "frost" },
+      { code: "ex-", meaning: "cựu, ra ngoài", example: "export", exVi: "xuất khẩu", base: "port" },
+      { code: "inter-", meaning: "giữa, liên", example: "international", exVi: "quốc tế", base: "national" },
+      { code: "micro-", meaning: "siêu nhỏ, vi", example: "microphone", exVi: "micrô", base: "phone" },
+      { code: "mini-", meaning: "nhỏ, thu nhỏ", example: "minibus", exVi: "xe buýt nhỏ", base: "bus" },
+      { code: "multi-", meaning: "đa, nhiều", example: "multitask", exVi: "đa nhiệm", base: "task" },
+      { code: "non-", meaning: "không, phi", example: "nonstop", exVi: "không dừng", base: "stop" },
+      { code: "out-", meaning: "vượt trội, ra ngoài", example: "outperform", exVi: "vượt trội", base: "perform" },
+      { code: "post-", meaning: "sau, hậu", example: "postpone", exVi: "hoãn lại", base: "pone" },
+      { code: "pro-", meaning: "ủng hộ, trước", example: "proactive", exVi: "chủ động", base: "active" },
+      { code: "semi-", meaning: "nửa, bán", example: "semifinal", exVi: "bán kết", base: "final" },
+      { code: "super-", meaning: "siêu, vượt trội", example: "supermarket", exVi: "siêu thị", base: "market" },
+      { code: "tele-", meaning: "từ xa", example: "telephone", exVi: "điện thoại", base: "phone" },
+      { code: "trans-", meaning: "xuyên, chuyển", example: "transport", exVi: "vận chuyển", base: "port" },
+      { code: "ultra-", meaning: "cực kỳ, siêu", example: "ultraviolet", exVi: "tia cực tím", base: "violet" },
+      { code: "under-", meaning: "dưới, thiếu", example: "underpay", exVi: "trả lương thấp", base: "pay" }
+    ];
+
+    const SUFFIXES = [
+      { code: "-tion / -sion", meaning: "V → N (sự, hành động)", example: "decision", exVi: "sự quyết định", base: "decide" },
+      { code: "-ment", meaning: "V → N (sự, kết quả)", example: "improvement", exVi: "sự cải thiện", base: "improve" },
+      { code: "-ness", meaning: "Adj → N (tính chất, trạng thái)", example: "kindness", exVi: "lòng tốt", base: "kind" },
+      { code: "-able / -ible", meaning: "V → Adj (có thể...)", example: "readable", exVi: "dễ đọc", base: "read" },
+      { code: "-ful", meaning: "N → Adj (đầy, nhiều...)", example: "careful", exVi: "cẩn thận", base: "care" },
+      { code: "-less", meaning: "N → Adj (không có, thiếu)", example: "hopeless", exVi: "vô vọng", base: "hope" },
+      { code: "-ly", meaning: "Adj → Adv (một cách...)", example: "quickly", exVi: "nhanh chóng", base: "quick" },
+      { code: "-ize / -ise", meaning: "Adj/N → V (làm cho, ...hóa)", example: "modernize", exVi: "hiện đại hóa", base: "modern" },
+      { code: "-acy / -cy", meaning: "Adj → N (trạng thái, phẩm chất)", example: "accuracy", exVi: "độ chính xác", base: "accurate" },
+      { code: "-age", meaning: "V/N → N (quá trình, tập hợp)", example: "package", exVi: "gói hàng", base: "pack" },
+      { code: "-al", meaning: "N → Adj (thuộc về)", example: "cultural", exVi: "thuộc văn hóa", base: "culture" },
+      { code: "-ance / -ence", meaning: "V → N (hành động, trạng thái)", example: "performance", exVi: "hiệu suất", base: "perform" },
+      { code: "-ant / -ent", meaning: "V → N/Adj (người/vật thực hiện)", example: "assistant", exVi: "trợ lý", base: "assist" },
+      { code: "-ary / -ory", meaning: "N/V → Adj (liên quan đến)", example: "advisory", exVi: "tư vấn", base: "advise" },
+      { code: "-ate", meaning: "N/Adj → V (làm cho, tạo ra)", example: "activate", exVi: "kích hoạt", base: "active" },
+      { code: "-dom", meaning: "N → N (lãnh thổ, trạng thái)", example: "freedom", exVi: "tự do", base: "free" },
+      { code: "-en", meaning: "Adj/N → V (làm cho trở nên)", example: "shorten", exVi: "rút ngắn", base: "short" },
+      { code: "-er / -or", meaning: "V → N (người làm nghề/thiết bị)", example: "teacher", exVi: "giáo viên", base: "teach" },
+      { code: "-hood", meaning: "N → N (giai đoạn, tình trạng)", example: "childhood", exVi: "tuổi thơ", base: "child" },
+      { code: "-ic", meaning: "N → Adj (thuộc về, đặc trưng)", example: "historic", exVi: "có ý nghĩa lịch sử", base: "history" },
+      { code: "-ify", meaning: "Adj/N → V (làm cho, ...hóa)", example: "simplify", exVi: "đơn giản hóa", base: "simple" },
+      { code: "-ion", meaning: "V → N (hành động, kết quả)", example: "action", exVi: "hành động", base: "act" },
+      { code: "-ish", meaning: "N/Adj → Adj (hơi, mang tính)", example: "childish", exVi: "trẻ con", base: "child" },
+      { code: "-ism", meaning: "N/Adj → N (chủ nghĩa, trào lưu)", example: "tourism", exVi: "du lịch", base: "tour" },
+      { code: "-ist", meaning: "N → N (người theo, chuyên gia)", example: "artist", exVi: "nghệ sĩ", base: "art" },
+      { code: "-ity / -ty", meaning: "Adj → N (tính chất, mức độ)", example: "quality", exVi: "chất lượng", base: "qual" },
+      { code: "-ive", meaning: "V → Adj (có xu hướng, tính chất)", example: "creative", exVi: "sáng tạo", base: "create" },
+      { code: "-ous", meaning: "N → Adj (đầy, có tính)", example: "dangerous", exVi: "nguy hiểm", base: "danger" },
+      { code: "-ship", meaning: "N → N (tình trạng, vai trò)", example: "leadership", exVi: "khả năng lãnh đạo", base: "leader" },
+      { code: "-ward", meaning: "N/Adv → Adv/Adj (hướng về)", example: "forward", exVi: "về phía trước", base: "for" }
+    ];
+
+    const EXERCISE_MODES = [
+      { id: "pos_convert", label: "1. Đổi Từ Loại (V ↔ N ↔ Adj)" },
+      { id: "pos_sentence", label: "2. Điền Từ Loại đúng trong câu" },
+      { id: "pos_adv", label: "3. Đổi Adj → Adv (Trạng từ)" },
+      { id: "pos_mc", label: "4. Trắc nghiệm Nhận diện Từ Loại" },
+      { id: "prefix_build", label: "5. Ghép Prefix (Tiền tố)" },
+      { id: "prefix_meaning", label: "6. Nghĩa của Prefix" },
+      { id: "suffix_build", label: "7. Ghép Suffix (Hậu tố)" },
+      { id: "suffix_pos", label: "8. Suffix đổi sang Từ Loại nào?" },
+      { id: "listen_family", label: "9. Nghe & chọn dạng từ" },
+      { id: "scramble_family", label: "10. Sắp xếp câu Họ Từ" },
+      { id: "typing_affix", label: "11. Nghe & gõ từ có Prefix/Suffix" },
+      { id: "crossword_affix", label: "12. Ô chữ Mở Rộng Từ" },
+      { id: "flashcard_family", label: "13. Flashcard Họ Từ" },
+      { id: "speed_pos", label: "14. Phản xạ nhanh Từ Loại & Affix" }
+    ];
+
+    // =========================================================
+    // 3. AUDIO, SCORE & FIREWORKS
+    // =========================================================
+    let score = Number(localStorage.getItem("mr_score") || 0);
+    let streak = 0;
+    let ttsRate = Number(localStorage.getItem("mr_rate") || 0.95);
+    let currentMode = "pos_convert";
+    let scrambleTarget = [];
+    let scrambleSelected = [];
+    let cwWord = "";
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.14, type = "sine", delay = 0) {
+      if (!document.getElementById("sfx-toggle")?.checked) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + dur);
+    }
+
+    function playChime() {
+      playTone(523.25, 0.12, "triangle", 0);
+      playTone(659.25, 0.12, "triangle", 0.08);
+      playTone(783.99, 0.22, "triangle", 0.16);
+    }
+
+    function playBuzz() {
+      playTone(180, 0.18, "sawtooth", 0);
+      playTone(140, 0.2, "sawtooth", 0.11);
+    }
+
+    function playWinMelody() {
+      const winNotes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+      winNotes.forEach((f, i) => playTone(f, 0.2, "triangle", i * 0.14));
+    }
+
+    function speakEnglish(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(String(text || ""));
+        utt.lang = "en-US";
+        utt.rate = ttsRate;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }
+
+    function addScore(pts) {
+      score += pts;
+      streak += 1;
+      localStorage.setItem("mr_score", String(score));
+      updateScoreUI();
+      playChime();
+      if (score > 0 && (score % 100 === 0 || score === 500 || score === 1000)) {
+        launchFireworks(3200);
+        playWinMelody();
+      }
+    }
+
+    function wrongAnswer() {
+      streak = 0;
+      updateScoreUI();
+      playBuzz();
+    }
+
+    function updateScoreUI() {
+      document.getElementById("score-val").textContent = score;
+      document.getElementById("streak-val").textContent = streak;
+    }
+
+    function launchFireworks(duration = 3000) {
+      const canvas = document.getElementById("fw-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const particles = [];
+      const end = Date.now() + duration;
+
+      function spawn() {
+        const x = Math.random() * canvas.width * 0.8 + canvas.width * 0.1;
+        const y = Math.random() * canvas.height * 0.45 + 60;
+        const colors = ["#0f766e", "#2563eb", "#f59e0b", "#ec4899", "#16a34a"];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 24; i++) {
+          const angle = (Math.PI * 2 * i) / 24;
+          const speed = Math.random() * 4 + 2;
+          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color });
+        }
+      }
+      spawn();
+      const timer = setInterval(spawn, 550);
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.alpha -= 0.017;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (Date.now() < end || particles.length > 0) requestAnimationFrame(frame);
+        else { clearInterval(timer); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================
+    // 4. RENDER TABS
+    // =========================================================
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
+    }
+
+    function renderFamilies() {
+      const q = document.getElementById("family-search").value.trim().toLowerCase();
+      const lvl = document.getElementById("family-level").value;
+      const list = WORD_FAMILIES.filter(f => {
+        if (lvl !== "all" && f.level !== lvl) return false;
+        if (!q) return true;
+        const blob = [f.root, f.viRoot, ...Object.values(f.forms).map(x => `${x.word} ${x.vi}`)].join(" ").toLowerCase();
+        return blob.includes(q);
+      });
+
+      document.getElementById("family-count").textContent = `Hiển thị ${list.length} họ từ`;
+      const container = document.getElementById("family-list");
+      container.innerHTML = "";
+
+      list.forEach(fam => {
+        const card = document.createElement("div");
+        card.className = "family-card";
+        card.innerHTML = `
+          <div class="family-top">
+            <span class="root-badge">${fam.level} • Gốc: ${fam.root}</span>
+            <button class="btn-secondary btn-sm" onclick="speakEnglish('${Object.values(fam.forms).map(x=>x.word).join(', ')}')">🔊 Đọc cả họ</button>
+          </div>
+          <div class="pos-rows">
+            ${["V", "N", "Adj", "Adv"].map(pos => {
+              const item = fam.forms[pos];
+              return `
+                <div class="pos-item">
+                  <div>
+                    <span class="pos-tag">${pos}</span>
+                    <strong>${item.word}</strong> — <span style="color:var(--muted);">${item.vi}</span>
+                  </div>
+                  <button class="btn-secondary btn-sm" onclick="speakEnglish('${item.word.replace(/'/g, "\\'")}')">🔊</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderAffixes() {
+      const pBox = document.getElementById("prefix-list");
+      pBox.innerHTML = PREFIXES.map(p => `
+        <div class="affix-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="affix-code">${p.code}</span>
+            <button class="btn-secondary btn-sm" onclick="speakEnglish('${p.example}')">🔊 ${p.example}</button>
+          </div>
+          <p style="font-size:1.5rem;margin-top:6px;">${p.meaning}</p>
+          <p style="font-size:1.5rem;color:var(--muted);margin-top:4px;">Ví dụ: <strong>${p.example}</strong> (${p.exVi})</p>
+        </div>
+      `).join("");
+
+      const sBox = document.getElementById("suffix-list");
+      sBox.innerHTML = SUFFIXES.map(s => `
+        <div class="affix-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="affix-code">${s.code}</span>
+            <button class="btn-secondary btn-sm" onclick="speakEnglish('${s.example}')">🔊 ${s.example}</button>
+          </div>
+          <p style="font-size:1.5rem;margin-top:6px;">${s.meaning}</p>
+          <p style="font-size:1.5rem;color:var(--muted);margin-top:4px;">Ví dụ: <strong>${s.example}</strong> (${s.exVi})</p>
+        </div>
+      `).join("");
+    }
+
+    // =========================================================
+    // 5. EXERCISE ENGINE (14 DẠNG BÀI TẬP)
+    // =========================================================
+    function initModes() {
+      const grid = document.getElementById("mode-grid");
+      grid.innerHTML = "";
+      EXERCISE_MODES.forEach(m => {
+        const btn = document.createElement("button");
+        btn.className = "mode-btn" + (m.id === currentMode ? " active" : "");
+        btn.textContent = m.label;
+        btn.onclick = () => {
+          currentMode = m.id;
+          document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.textContent === m.label));
+          generateExercise();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = arr => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function renderMC(title, prompt, audioText, options, correctVal, explain) {
+      const ws = document.getElementById("exercise-workspace");
+      ws.innerHTML = `
+        <h3>${title}</h3>
+        <div style="font-size:1.5rem;font-weight:800;color:var(--primary-dark);margin:10px 0;">${prompt}</div>
+        ${audioText ? `<button class="btn-secondary btn-sm" onclick="speakEnglish('${audioText.replace(/'/g, "\\'")}')">🔊 Nghe tiếng Anh</button>` : ""}
+        <div class="options-grid" id="opt-grid"></div>
+        <div id="ex-feedback" class="feedback"></div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="generateExercise()">Câu tiếp theo →</button>
+      `;
+      const grid = ws.querySelector("#opt-grid");
+      shuffle(options).forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "option-btn";
+        b.textContent = opt;
+        b.onclick = () => {
+          grid.querySelectorAll("button").forEach(x => x.disabled = true);
+          const fb = document.getElementById("ex-feedback");
+          if (opt === correctVal) {
+            b.classList.add("correct");
+            fb.className = "feedback show ok";
+            fb.textContent = `✅ Chính xác! ${explain || ""} (+10 điểm)`;
+            addScore(10);
+          } else {
+            b.classList.add("wrong");
+            fb.className = "feedback show err";
+            fb.textContent = `❌ Chưa đúng. Đáp án: ${correctVal}${explain ? " — " + explain : ""}`;
+            wrongAnswer();
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    function generateExercise() {
+      const fam = pick(WORD_FAMILIES);
+      const posList = ["V", "N", "Adj", "Adv"];
+
+      if (currentMode === "pos_convert" || currentMode === "speed_pos") {
+        const fromPos = pick(["V", "N", "Adj"]);
+        const toPos = pick(posList.filter(p => p !== fromPos));
+        const right = fam.forms[toPos].word;
+        const wrongs = shuffle(WORD_FAMILIES.filter(x => x.root !== fam.root).map(x => x.forms[toPos].word)).slice(0, 3);
+        renderMC(
+          currentMode === "speed_pos" ? "⚡ Phản xạ nhanh Từ Loại & Affix" : "1. Đổi Từ Loại",
+          `Chuyển "${fam.forms[fromPos].word}" (${fromPos}) sang dạng <strong>${toPos}</strong>:`,
+          fam.forms[fromPos].word,
+          [right, ...wrongs],
+          right,
+          `${fam.forms[toPos].vi}`
+        );
+      }
+      else if (currentMode === "pos_sentence") {
+        const targetPos = pick(["V", "N", "Adj", "Adv"]);
+        const target = fam.forms[targetPos];
+        const blankEx = target.ex.replace(new RegExp(`\\b${target.word}\\b`, "i"), "_____");
+        const wrongs = shuffle(posList.filter(p => p !== targetPos).map(p => fam.forms[p].word)).slice(0, 3);
+        renderMC(
+          "2. Điền Từ Loại đúng trong câu",
+          `${blankEx} <span style="font-size:1.5rem;color:var(--muted);">(${targetPos})</span>`,
+          target.ex,
+          [target.word, ...wrongs],
+          target.word,
+          target.vi
+        );
+      }
+      else if (currentMode === "pos_adv") {
+        const right = fam.forms.Adv.word;
+        const wrongs = shuffle(WORD_FAMILIES.filter(x => x.root !== fam.root).map(x => x.forms.Adv.word)).slice(0, 3);
+        renderMC(
+          "3. Đổi Adj → Adv (Trạng từ)",
+          `Trạng từ (Adv) của "${fam.forms.Adj.word}" là:`,
+          fam.forms.Adj.word,
+          [right, ...wrongs],
+          right,
+          fam.forms.Adv.vi
+        );
+      }
+      else if (currentMode === "pos_mc") {
+        const targetPos = pick(posList);
+        const target = fam.forms[targetPos];
+        renderMC(
+          "4. Trắc nghiệm Nhận diện Từ Loại",
+          `"${target.word}" (${target.vi}) thuộc từ loại nào?`,
+          target.word,
+          ["V (Động từ)", "N (Danh từ)", "Adj (Tính từ)", "Adv (Trạng từ)"],
+          posList.find(p => p === targetPos) === "V" ? "V (Động từ)"
+            : targetPos === "N" ? "N (Danh từ)"
+            : targetPos === "Adj" ? "Adj (Tính từ)" : "Adv (Trạng từ)",
+          target.ex
+        );
+      }
+      else if (currentMode === "prefix_build") {
+        const p = pick(PREFIXES);
+        const wrongs = shuffle(PREFIXES.filter(x => x.code !== p.code).map(x => x.code)).slice(0, 3);
+        renderMC(
+          "5. Ghép Prefix (Tiền tố)",
+          `Ghép tiền tố nào với "${p.base}" để được "${p.example}" (${p.exVi})?`,
+          p.example,
+          [p.code, ...wrongs],
+          p.code,
+          p.meaning
+        );
+      }
+      else if (currentMode === "prefix_meaning") {
+        const p = pick(PREFIXES);
+        const wrongs = shuffle(PREFIXES.filter(x => x.code !== p.code).map(x => x.meaning)).slice(0, 3);
+        renderMC(
+          "6. Nghĩa của Prefix",
+          `Tiền tố "${p.code}" (VD: ${p.example}) có nghĩa là:`,
+          p.example,
+          [p.meaning, ...wrongs],
+          p.meaning,
+          p.exVi
+        );
+      }
+      else if (currentMode === "suffix_build") {
+        const s = pick(SUFFIXES);
+        const wrongs = shuffle(SUFFIXES.filter(x => x.code !== s.code).map(x => x.code)).slice(0, 3);
+        renderMC(
+          "7. Ghép Suffix (Hậu tố)",
+          `Từ gốc "${s.base}" + hậu tố nào tạo thành "${s.example}" (${s.exVi})?`,
+          s.example,
+          [s.code, ...wrongs],
+          s.code,
+          s.meaning
+        );
+      }
+      else if (currentMode === "suffix_pos") {
+        const s = pick(SUFFIXES);
+        const wrongs = shuffle(SUFFIXES.filter(x => x.code !== s.code).map(x => x.meaning)).slice(0, 3);
+        renderMC(
+          "8. Suffix đổi sang Từ Loại nào?",
+          `Hậu tố "${s.code}" thường dùng để:`,
+          s.example,
+          [s.meaning, ...wrongs],
+          s.meaning,
+          `VD: ${s.example}`
+        );
+      }
+      else if (currentMode === "listen_family") {
+        const pos = pick(posList);
+        const target = fam.forms[pos];
+        const wrongs = shuffle(posList.filter(p => p !== pos).map(p => fam.forms[p].word));
+        renderMC(
+          "9. Nghe & chọn dạng từ",
+          `Nghe phát âm và chọn đúng dạng từ (${pos}):`,
+          target.word,
+          [target.word, ...wrongs],
+          target.word,
+          target.vi
+        );
+      }
+      else if (currentMode === "scramble_family") {
+        const ex = fam.forms.N.ex;
+        scrambleTarget = ex.replace(/[.?!]/g, "").split(/\s+/);
+        scrambleSelected = [];
+        const ws = document.getElementById("exercise-workspace");
+        ws.innerHTML = `
+          <h3>10. Sắp xếp câu Họ Từ</h3>
+          <p style="color:var(--muted);margin:6px 0;">Gợi ý: <strong>${fam.forms.N.word}</strong> (${fam.forms.N.vi})</p>
+          <div class="scramble-answer" id="sc-ans"></div>
+          <div class="scramble-bank" id="sc-bank"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-success" onclick="checkScramble()">Kiểm tra</button>
+            <button class="btn-secondary" onclick="speakEnglish('${ex.replace(/'/g, "\\'")}')">🔊 Nghe mẫu</button>
+            <button class="btn-primary" onclick="generateExercise()">Câu tiếp →</button>
+          </div>
+          <div id="ex-feedback" class="feedback"></div>
+        `;
+        const bank = ws.querySelector("#sc-bank");
+        shuffle(scrambleTarget).forEach(word => {
+          const chip = document.createElement("span");
+          chip.className = "word-chip";
+          chip.textContent = word;
+          chip.onclick = () => {
+            scrambleSelected.push(word);
+            chip.remove();
+            const c2 = document.createElement("span");
+            c2.className = "word-chip";
+            c2.textContent = word;
+            c2.onclick = () => {
+              const i = scrambleSelected.indexOf(word);
+              if (i > -1) scrambleSelected.splice(i, 1);
+              c2.remove();
+              bank.appendChild(chip);
+            };
+            ws.querySelector("#sc-ans").appendChild(c2);
+          };
+          bank.appendChild(chip);
+        });
+      }
+      else if (currentMode === "typing_affix") {
+        const item = pick([...PREFIXES, ...SUFFIXES]);
+        const ws = document.getElementById("exercise-workspace");
+        ws.innerHTML = `
+          <h3>11. Nghe & gõ từ có Prefix/Suffix</h3>
+          <p style="color:var(--muted);margin:6px 0;">Nghĩa: <strong>${item.exVi}</strong></p>
+          <button class="btn-primary" onclick="speakEnglish('${item.example}')">🔊 Nghe từ</button>
+          <div class="controls-row" style="margin-top:10px;">
+            <input type="text" id="affix-input" placeholder="Gõ từ tiếng Anh..." />
+            <button class="btn-success" onclick="checkAffixTyping('${item.example}')">Kiểm tra</button>
+          </div>
+          <div id="ex-feedback" class="feedback"></div>
+          <button class="btn-secondary" style="margin-top:8px;" onclick="generateExercise()">Từ tiếp →</button>
+        `;
+      }
+      else if (currentMode === "crossword_affix") {
+        const item = pick(WORD_FAMILIES).forms.N;
+        cwWord = item.word.toUpperCase();
+        const ws = document.getElementById("exercise-workspace");
+        ws.innerHTML = `
+          <h3>12. Ô chữ Mở Rộng Từ (Danh từ)</h3>
+          <p style="margin:6px 0;">Gợi ý: <strong>${item.vi}</strong> (${cwWord.length} chữ)</p>
+          <div class="cw-grid" id="cw-grid" style="grid-template-columns:repeat(${cwWord.length},36px);"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button class="btn-success" onclick="checkCW()">Kiểm tra</button>
+            <button class="btn-warning" onclick="hintCW()">💡 Gợi ý</button>
+            <button class="btn-primary" onclick="generateExercise()">Từ mới →</button>
+          </div>
+          <div id="ex-feedback" class="feedback"></div>
+        `;
+        const grid = ws.querySelector("#cw-grid");
+        for (let i = 0; i < cwWord.length; i++) {
+          const inp = document.createElement("input");
+          inp.type = "text"; inp.maxLength = 1; inp.className = "cw-cell"; inp.dataset.idx = i;
+          inp.oninput = (e) => {
+            e.target.value = e.target.value.toUpperCase();
+            if (e.target.value && i < cwWord.length - 1) grid.querySelector(`[data-idx="${i+1}"]`)?.focus();
+          };
+          grid.appendChild(inp);
+        }
+      }
+      else if (currentMode === "flashcard_family") {
+        const ws = document.getElementById("exercise-workspace");
+        ws.innerHTML = `
+          <h3>13. Flashcard Họ Từ</h3>
+          <div style="padding:24px;border-radius:12px;background:#f0fdfa;border:2px solid var(--primary);margin:10px 0;">
+            <div style="font-size:1.5rem;font-weight:800;color:var(--primary-dark);">Gốc: ${fam.root} (${fam.viRoot})</div>
+            <ul style="margin-top:10px;padding-left:20px;line-height:1.8;">
+              <li><strong>V:</strong> ${fam.forms.V.word} — ${fam.forms.V.vi}</li>
+              <li><strong>N:</strong> ${fam.forms.N.word} — ${fam.forms.N.vi}</li>
+              <li><strong>Adj:</strong> ${fam.forms.Adj.word} — ${fam.forms.Adj.vi}</li>
+              <li><strong>Adv:</strong> ${fam.forms.Adv.word} — ${fam.forms.Adv.vi}</li>
+            </ul>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-secondary" onclick="speakEnglish('${Object.values(fam.forms).map(x=>x.word).join(', ')}')">🔊 Nghe cả họ</button>
+            <button class="btn-primary" onclick="generateExercise()">Họ từ tiếp →</button>
+          </div>
+        `;
+      }
+    }
+
+    function checkScramble() {
+      const fb = document.getElementById("ex-feedback");
+      if (scrambleSelected.join(" ").toLowerCase() === scrambleTarget.join(" ").toLowerCase()) {
+        fb.className = "feedback show ok"; fb.textContent = "✅ Chính xác! +15 điểm"; addScore(15);
+      } else {
+        fb.className = "feedback show err"; fb.textContent = `❌ Câu đúng: ${scrambleTarget.join(" ")}`; wrongAnswer();
+      }
+    }
+
+    function checkAffixTyping(ans) {
+      const val = document.getElementById("affix-input").value.trim().toLowerCase();
+      const fb = document.getElementById("ex-feedback");
+      if (val === ans.toLowerCase()) {
+        fb.className = "feedback show ok"; fb.textContent = "✅ Chuẩn xác! +10 điểm"; addScore(10);
+      } else {
+        fb.className = "feedback show err"; fb.textContent = `❌ Đáp án: ${ans}`; wrongAnswer();
+      }
+    }
+
+    function hintCW() {
+      const cells = Array.from(document.querySelectorAll(".cw-cell"));
+      const empty = cells.find(c => !c.value);
+      if (empty) { empty.value = cwWord[Number(empty.dataset.idx)]; empty.classList.add("correct"); }
+    }
+
+    function checkCW() {
+      const cells = Array.from(document.querySelectorAll(".cw-cell"));
+      const guess = cells.map(c => c.value.toUpperCase()).join("");
+      const fb = document.getElementById("ex-feedback");
+      if (guess === cwWord) {
+        cells.forEach(c => c.classList.add("correct"));
+        fb.className = "feedback show ok"; fb.textContent = `✅ Chính xác! ${cwWord} (+20 điểm)`; addScore(20);
+      } else {
+        cells.forEach((c, i) => c.classList.add(c.value.toUpperCase() === cwWord[i] ? "correct" : "wrong"));
+        fb.className = "feedback show err"; fb.textContent = "❌ Chưa đúng hết!"; wrongAnswer();
+      }
+    }
+
+    function updateRate(v) {
+      ttsRate = Number(v);
+      localStorage.setItem("mr_rate", String(ttsRate));
+      document.getElementById("rate-label").textContent = ttsRate.toFixed(2) + "x";
+    }
+
+    function resetScore() {
+      score = 0; streak = 0; localStorage.setItem("mr_score", "0"); updateScoreUI();
+    }
+
+    document.getElementById("tts-rate").value = ttsRate;
+    document.getElementById("rate-label").textContent = ttsRate.toFixed(2) + "x";
+    updateScoreUI();
+    renderFamilies();
+    renderAffixes();
+    initModes();
+    generateExercise();
+  </script>
+</body>
+</html>
